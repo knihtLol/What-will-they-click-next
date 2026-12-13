@@ -1,0 +1,10 @@
+dataset: retailrocket
+data: {raw_path: data/raw, processed_path: data/processed, session_gap_minutes: 30}
+recommender: {type: item_knn, params: {max_neighbors: 100, similarity: cosine}}
+session_input: {type: last_5}
+scoring: {type: brute_force, params: {}}
+embeddings: {type: cooccurrence, dimension: 64, engine: local}
+training: {epochs: 1, batch_size: 256, learning_rate: 0.001, max_gpu_hours: 2}
+evaluation: {k: 10, protocol: strict_time, train_fraction: 0.7, validation_fraction: 0.1, seeds: [42, 43, 44], exclude_seen: true}
+seed: 42
+device: auto
