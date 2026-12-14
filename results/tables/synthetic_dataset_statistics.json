@@ -1,0 +1,19 @@
+{
+  "dataset": "synthetic_click_fixture",
+  "data_provenance": "synthetic",
+  "interaction_types": [
+    "synthetic_click"
+  ],
+  "sequence_count": 30,
+  "unique_visitor_count": null,
+  "unique_user_count": null,
+  "interaction_count": 120,
+  "unique_item_count": 12,
+  "sequence_length_mean": 4.0,
+  "sequence_length_median": 4.0,
+  "sequence_length_min": 4,
+  "sequence_length_max": 4,
+  "missing_timestamps": 0,
+  "timestamp_min": 1700000000000,
+  "timestamp_max": 1700104580000
+}

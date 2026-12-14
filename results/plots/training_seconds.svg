@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="520" viewBox="0 0 920 520">
+<rect width="100%" height="100%" fill="white"/>
+<text x="460.0" y="30" text-anchor="middle" font-size="20" font-weight="bold">training_seconds by model · synthetic_click_fixture</text>
+<line x1="100" y1="405" x2="880" y2="405" stroke="#333"/>
+<rect x="152.0" y="276.3" width="156.0" height="128.7" fill="#3978b8"/>
+<text x="230.0" y="430" text-anchor="middle" font-size="13">most_popular</text>
+<text x="230.0" y="268.3" text-anchor="middle" font-size="12">0.0001542 ± 3.31e-05</text>
+<rect x="412.0" y="69.6" width="156.0" height="335.4" fill="#3978b8"/>
+<text x="490.0" y="430" text-anchor="middle" font-size="13">item_knn</text>
+<text x="490.0" y="70.0" text-anchor="middle" font-size="12">0.0004019 ± 1.74e-05</text>
+<rect x="672.0" y="211.4" width="156.0" height="193.6" fill="#3978b8"/>
+<text x="750.0" y="430" text-anchor="middle" font-size="13">session_knn</text>
+<text x="750.0" y="203.4" text-anchor="middle" font-size="12">0.000232 ± 3.29e-05</text>
+</svg>

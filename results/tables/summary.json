@@ -1,0 +1,47 @@
+[
+  {
+    "config": "configs/most_popular.yaml",
+    "dataset": "synthetic_click_fixture",
+    "data_provenance": "synthetic",
+    "hr@10_mean": 0.96,
+    "hr@10_std": 0.0,
+    "ndcg@10_mean": 0.6583644935578851,
+    "ndcg@10_std": 0.0,
+    "training_seconds_mean": 0.0001541983219794929,
+    "training_seconds_std": 3.313496245710446e-05,
+    "latency_ms_mean": 0.008586253970861435,
+    "latency_ms_std": 0.0012322341283172815,
+    "memory_peak_rss_mb_mean": 21.053385416666668,
+    "memory_peak_rss_mb_std": 0.41579702541161334
+  },
+  {
+    "config": "configs/item_knn.yaml",
+    "dataset": "synthetic_click_fixture",
+    "data_provenance": "synthetic",
+    "hr@10_mean": 0.96,
+    "hr@10_std": 0.0,
+    "ndcg@10_mean": 0.8263232937313257,
+    "ndcg@10_std": 0.0,
+    "training_seconds_mean": 0.000401926653770109,
+    "training_seconds_std": 1.744507515549725e-05,
+    "latency_ms_mean": 0.01913757451499502,
+    "latency_ms_std": 0.0005909202804575448,
+    "memory_peak_rss_mb_mean": 20.9765625,
+    "memory_peak_rss_mb_std": 0.12530480415894876
+  },
+  {
+    "config": "configs/session_knn.yaml",
+    "dataset": "synthetic_click_fixture",
+    "data_provenance": "synthetic",
+    "hr@10_mean": 0.96,
+    "hr@10_std": 0.0,
+    "ndcg@10_mean": 0.8706117233027508,
+    "ndcg@10_std": 0.0,
+    "training_seconds_mean": 0.0002320013397062818,
+    "training_seconds_std": 3.294301600883699e-05,
+    "latency_ms_mean": 0.04275988011310498,
+    "latency_ms_std": 0.005357055222454562,
+    "memory_peak_rss_mb_mean": 21.015625,
+    "memory_peak_rss_mb_std": 0.0723447624119224
+  }
+]

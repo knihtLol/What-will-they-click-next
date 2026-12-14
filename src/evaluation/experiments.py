@@ -4,10 +4,16 @@ from collections import defaultdict
 from .evaluator import evaluate
 
 
-def evaluate_by_session_length(recommender, test_queries, k=10):
+def evaluate_by_session_length(recommender, test_queries, k=10, session_lengths=None):
+    """Evaluate by original session length when supplied, else prefix length.
+
+    ``test_queries`` contain only the observed prefix, so full-session buckets
+    require a session-id to original-length mapping from the prepared records.
+    """
     buckets = defaultdict(list)
     for query in test_queries:
-        length = len(query[1])
+        length = (session_lengths[str(query[0])] if session_lengths is not None
+                  else len(query[1]))
         label = "1-2" if length <= 2 else "3-5" if length <= 5 else "6-10" if length <= 10 else "11+"
         buckets[label].append(query)
     order = {"1-2": 0, "3-5": 1, "6-10": 2, "11+": 3}
@@ -52,6 +58,19 @@ def nearest_item_neighbors(item_vectors, item_ids, query_item_id, k=5):
     return [(ids[index], float(similarity[index])) for index in indices]
 
 
+def nearest_neighbors_for_items(item_vectors, item_ids, query_item_ids, k=5):
+    """Return cosine-nearest neighbours for several known items, keyed by ID."""
+    ids = list(item_ids)
+    missing = [item_id for item_id in query_item_ids if item_id not in ids]
+    if missing:
+        raise ValueError(f"Query items are absent from the vector catalog: {missing}")
+    return {
+        query_id: [{"item_id": item_id, "cosine_similarity": similarity}
+                   for item_id, similarity in nearest_item_neighbors(item_vectors, ids, query_id, k)]
+        for query_id in query_item_ids
+    }
+
+
 def compare_shuffled_recommendations(recommender, test_queries, k=10, seed=42):
     """Compare score metrics and top-k overlap before/after session shuffling."""
     test_queries = list(test_queries)
@@ -62,7 +81,8 @@ def compare_shuffled_recommendations(recommender, test_queries, k=10, seed=42):
     for (_, original_session, _), (_, shuffled_session, _) in zip(test_queries, shuffled_queries):
         original = set(recommender.recommend(original_session, k))
         shuffled = set(recommender.recommend(shuffled_session, k))
-        overlaps.append(len(original & shuffled) / k)
+        denominator = min(k, len(original), len(shuffled))
+        overlaps.append(len(original & shuffled) / denominator if denominator else 1.0)
     return {"original": original_metrics, "shuffled": shuffled_metrics,
             "mean_top_k_overlap": sum(overlaps) / len(overlaps) if overlaps else 0.0,
             "queries": len(test_queries)}

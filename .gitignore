@@ -1,20 +1,40 @@
+# Python environments, bytecode and test caches
 .venv/
+venv/
 __pycache__/
 *.py[cod]
 .pytest_cache/
 .ipynb_checkpoints/
+
+# Credentials and local secrets
+.env
+.env.*
+!.env.example
+**/kaggle.json
+**/*credentials*.json
+**/.aws/
+**/.kaggle/
+**/credentials/
+**/.secrets/
+*.pem
+*.key
+
+# Source datasets and locally prepared full-size datasets
 data/raw/**
-data/processed/**
 !data/raw/.gitkeep
+data/processed/**
 !data/processed/.gitkeep
-results/tables/**
-results/plots/**
-results/logs/**
-!results/tables/.gitkeep
-!results/plots/.gitkeep
-!results/logs/.gitkeep
+
+# Model checkpoints, temporary files and local-only metrics
 *.pt
 *.pth
+*.ckpt
 *.npz
 *.parquet
-*.csv
+*.tmp
+*.swp
+*.bak
+results/logs/active_config.yaml
+results/logs/active_metrics.json
+
+# Keep final experiment tables, plots and reproducibility logs trackable.

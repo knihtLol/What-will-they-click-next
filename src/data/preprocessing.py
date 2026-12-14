@@ -17,8 +17,11 @@ def load_retailrocket(path: str | Path) -> list[dict[str, object]]:
             raise ValueError(f"RetailRocket file must include {sorted(required)}")
         result, seen = [], set()
         counts = {"rows": 0, "non_view": 0, "invalid": 0, "duplicates": 0}
+        event_types: dict[str, int] = {}
         for row in reader:
             counts["rows"] += 1
+            event_type = str(row.get("event") or "<missing>")
+            event_types[event_type] = event_types.get(event_type, 0) + 1
             if row.get("event") != "view":
                 counts["non_view"] += 1
                 continue
@@ -39,8 +42,12 @@ def load_retailrocket(path: str | Path) -> list[dict[str, object]]:
                 continue
             seen.add(key)
             result.append(normalized)
-    logging.getLogger(__name__).info("RetailRocket rows: %s; retained views: %s; dropped non-view: %s; invalid: %s; duplicate views: %s",
-                                    counts["rows"], len(result), counts["non_view"], counts["invalid"], counts["duplicates"])
+    logging.getLogger(__name__).info(
+        "RetailRocket rows: %s; event types: %s; retained views: %s; unique visitors: %s; "
+        "dropped non-view: %s; invalid views: %s; duplicate views: %s",
+        counts["rows"], event_types, len(result), len({row["visitor_id"] for row in result}),
+        counts["non_view"], counts["invalid"], counts["duplicates"],
+    )
     return sorted(result, key=lambda row: int(row["timestamp"]))
 
 

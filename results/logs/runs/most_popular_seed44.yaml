@@ -1,0 +1,34 @@
+dataset: retailrocket
+data:
+  raw_path: data/raw
+  processed_path: data/processed
+  session_gap_minutes: 30
+recommender:
+  type: most_popular
+  params: {}
+session_input:
+  type: whole_session
+scoring:
+  type: brute_force
+  params: {}
+embeddings:
+  type: output_embeddings
+  dimension: 64
+  engine: local
+training:
+  epochs: 1
+  batch_size: 256
+  learning_rate: 0.001
+  max_gpu_hours: 2
+evaluation:
+  k: 10
+  protocol: strict_time
+  train_fraction: 0.7
+  validation_fraction: 0.1
+  seeds:
+  - 42
+  - 43
+  - 44
+  exclude_seen: true
+seed: 44
+device: auto

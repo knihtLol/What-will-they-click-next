@@ -1,8 +1,38 @@
 # Project 5 implementation and deadline audit
 
-Audit date: 2026-12-13. Compared all eight pages of the assignment PDF with files under `src/`, `configs/`, `scripts/`, `tests/`, plus `README.md` and `requirements.txt`.
+Audit date: 2026-12-14. Compared all eight pages of the assignment PDF with files under `src/`, `configs/`, `scripts/`, `tests/`, plus `README.md` and `requirements.txt`.
+
+## Latest observed-data and results audit
+
+- The raw data directory contains no dataset files. A new executable audit is available as `python scripts/audit_submission_readiness.py`; its captured output is `results/tables/submission_readiness.json`.
+- KaggleHub is installed and credentials are detectable, but its RetailRocket request failed because DNS could not resolve `api.kaggle.com`; GroupLens download DNS also fails. MovieLens can be obtained from the [GroupLens MovieLens 1M page](https://grouplens.org/datasets/movielens/1m/); RetailRocket acquisition is through [Kaggle](https://www.kaggle.com/datasets/retailrocket/ecommerce-dataset), subject to Kaggle's account and terms. No mirror was substituted.
+- Existing assignment output contains 18 synthetic-only runs: Most Popular, Item-kNN, Session-kNN; each has three seeds under both protocols. There are zero observed-data runs and zero neural runs. Existing synthetic logs and plots are preserved and must not be presented as dataset findings.
+- MovieLens, RetailRocket, and neural results cannot be added without the source archives and installable numerical/ML packages. The Python 3.11 venv is present. It has KaggleHub and PyYAML, but not NumPy, pandas, PyTorch, PySpark, HNSW, SciPy, scikit-learn or Matplotlib; requirements installation is still blocked by DNS.
+- No dataset counts, neural metrics, 1M catalog measurements or HNSW recall/latency were inferred or generated. The JSON audit is readiness metadata, not an experiment result.
+- GitHub synchronization is blocked in this execution: `.git` is mounted read-only (`git add` cannot create `.git/index.lock`), direct `git push` cannot resolve `github.com`, and connected GitHub write APIs return HTTP 403 `Resource not accessible by integration`. The local changes remain uncommitted; no remote history was changed.
 
 ## Checklist
+
+| Assignment requirement | Status | Evidence / limitation |
+|---|---|---|
+| One configuration-driven pipeline for all six recommenders and swappable inputs/scoring/vectors | PARTIALLY COMPLETED | Registry and configs exist; only three baselines executed in this environment. |
+| RetailRocket source validation and 30-minute sessionization | PARTIALLY COMPLETED | Python/Spark implementation and unit boundary test; no source events file to validate or count. |
+| MovieLens 1M ordered histories | PARTIALLY COMPLETED | Loader and rating-preserving preparation exist; no archive to prepare or evaluate. |
+| Most Popular, Item-kNN, Session-kNN | COMPLETED for synthetic integration | Each passes synthetic end-to-end tests; no observed-data runs. |
+| GRU, LSTM, Transformer | PARTIALLY COMPLETED | Implemented in source/configs; PyTorch absent, so no smoke training or measured results. |
+| Full Softmax, exact dot product, HNSW | PARTIALLY COMPLETED | Implementations/tests exist; dependencies absent, scoring tests skipped and HNSW unbenchmarked. |
+| Output, co-occurrence, tied embeddings | PARTIALLY COMPLETED | Config/source support exists; no runtime validation in this environment. |
+| HR@10/NDCG@10, time, latency, memory, three-seed aggregation | COMPLETED for synthetic baselines | Preserved results only cover 3 baselines and 12-item synthetic catalog; measurements do not generalize to production. |
+| Q1: neural vs. traditional comparison | BLOCKED | Neural runtime unavailable; no real dataset. |
+| Q2: session-length analysis | PARTIALLY COMPLETED | Synthetic fixture has only length 4; cannot reveal when sequence learning pays off. |
+| Q3: shuffle click order | PARTIALLY COMPLETED | Synthetic probe exists; no observed-data inference. |
+| Q4: five GRU output-embedding neighbours | BLOCKED | PyTorch unavailable; no trained GRU checkpoint. |
+| Q5: 1M catalog HNSW recall/latency/memory | BLOCKED | NumPy/hnswlib unavailable; no benchmark executed. |
+| Q6: cold-start new item | PARTIALLY COMPLETED | Synthetic capability probe exists; no content features or observed-data test. |
+| Q7: leave-last-out vs strict-time | PARTIALLY COMPLETED | Both protocols run for three baselines on synthetic data only. |
+| Category-coloured item embedding map | BLOCKED | No prepared item vectors or validated product-category join available. |
+| Four-page evidence-based report | PARTIALLY COMPLETED | Report states the missing observed evidence and labels synthetic measurements. |
+| Reproducible source/tests/archive | COMPLETED for available environment | Compile/unit test pass; optional tests skipped; archive integrity verified. |
 
 ### Implemented and exercised locally
 
@@ -62,6 +92,7 @@ The generated `results/tables/*` and `results/plots/*` experiment outputs are ex
 - `PYTHONPATH=/usr/lib/python3/dist-packages .venv/bin/python -m compileall -q src scripts tests main.py` passed.
 - The same Python 3.11 command running unittest ran **22 tests: 15 passed, 7 skipped** (PyTorch, NumPy and hnswlib absent). It used the system's already installed pure-Python PyYAML through `PYTHONPATH`; project dependencies are not installed in `.venv`.
 - `pytest` and PySpark are unavailable. No real dataset or GPU experiment was executed.
+- Latest check: direct dataset download attempts also failed with DNS resolution errors; `results/tables/submission_readiness.json` records file availability, venv module availability, and experiment counts/provenance.
 
 ## Submission blockers
 
@@ -70,3 +101,25 @@ The generated `results/tables/*` and `results/plots/*` experiment outputs are ex
 3. Run the neural and scorer tests, then all six models with fixed data/splits and three seeds.
 4. Run the Spark paths and the 1M HNSW benchmark; report measured latency/recall/memory.
 5. Finish the category map and written analysis from real results. Keep the existing synthetic outputs labeled as smoke tests.
+
+## Final targeted verification pass (2026-12-14)
+
+| Requirement | Status | Files / command / evidence | Remaining limitation |
+|---|---|---|---|
+| Preserve prior synthetic raw results and clarify their provenance | COMPLETE AND VERIFIED | `results/logs/archive/legacy_prefix_length_bucketing/README.txt`; archived legacy outputs remain intact | Old results are retained only for provenance; use regenerated current tables. |
+| Bucket by original session length | COMPLETE AND VERIFIED | `src/evaluation/experiments.py`; runner supplies original lengths; test `test_session_buckets_use_original_session_lengths` | Available fixture has only length-four sessions, so no length trend can be inferred. |
+| Correct shuffled top-k overlap for catalogs smaller than k | COMPLETE AND VERIFIED | `src/evaluation/experiments.py`; test `test_shuffled_overlap_handles_short_catalog_rankings` | Synthetic fixture is too small for general ranking conclusions. |
+| Reject mixed configured datasets and rating/click semantics | COMPLETE AND VERIFIED | `scripts/run_assignment_experiments.py` `validate_dataset_interactions`; runner validates all selected configs | Not exercised on observed RetailRocket/MovieLens files (absent). |
+| GRU neighbors for up to five known query items | IMPLEMENTED BUT NOT EXECUTED | `nearest_neighbors_for_items` and assignment runner; unit test is conditional on NumPy | No PyTorch/NumPy and no trained GRU checkpoint. |
+| Validated RetailRocket category metadata join | COMPLETE AND VERIFIED (fixture test) | `src/data/item_metadata.py`; `test_retailrocket_category_metadata_cutoff_and_tree` | Actual category CSV files are absent. |
+| Category-colored PCA embedding map | IMPLEMENTED BUT NOT EXECUTED | `src/embeddings/visualization.py`, `scripts/generate_embedding_map.py`; command documented in README and DEFENSE_GUIDE | Requires real trained GRU vectors, RetailRocket metadata, NumPy, scikit-learn, Matplotlib and Seaborn; no map artifact exists. |
+| Live config swap across all six models | PARTIALLY COMPLETE | `src/utils/config.py`; baseline pipeline tests and smoke commands documented in `DEFENSE_GUIDE.md` | Three baseline variants execute here. Neural swaps remain unverified because PyTorch is absent. |
+| Synthetic assignment experiment refresh | COMPLETE AND VERIFIED | `scripts/run_assignment_experiments.py` and plot script; 18 runs, 3 baselines × 3 seeds × 2 protocols in `results/tables/assignment_experiments.json` | Synthetic-only, 30 sessions/12 items; not observed-data evidence. |
+| Compile and available tests | COMPLETE AND VERIFIED | `PYTHONPATH=/usr/lib/python3/dist-packages .venv/bin/python -m compileall -q src scripts tests main.py`; `... -m unittest discover -s tests -v` | Final run: 27 tests, 19 passed, 8 skipped for absent optional packages. |
+| Real-data metrics, neural runs, HNSW scale, category map | BLOCKED BY ENVIRONMENT | Raw data directory contains only `.gitkeep`; dependency and DNS diagnostics above | Obtain datasets and install requirements, then rerun documented commands. |
+
+### Updated experiment evidence
+
+The assignment runner was rerun after the methodology corrections. It produced 18 real executions of the three traditional baselines on `synthetic_click_fixture` (30 sessions, 120 interactions, 12 items): three seeds under strict-time and leave-last-out. Outputs are in `results/tables/assignment_experiments.json` and `results/plots/assignment/`. These are synthetic pipeline checks only. No neural, RetailRocket, MovieLens, HNSW, one-million-item, or category-map experiment ran.
+
+The `scripts/generate_embedding_map.py` path and validated category-tree join are now implemented. Category property selection uses only assignments no later than the training timestamp cutoff; invalid or unresolvable categories are omitted, and cycles fail explicitly. The plot is correctly absent until real vectors, metadata and plotting dependencies are available.

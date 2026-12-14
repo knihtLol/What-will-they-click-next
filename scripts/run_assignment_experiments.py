@@ -20,7 +20,7 @@ from src.evaluation.experiments import (
     cold_start_capability,
     compare_shuffled_recommendations,
     evaluate_by_session_length,
-    nearest_item_neighbors,
+    nearest_neighbors_for_items,
 )
 from src.training.trainer import train
 from src.utils.config import build_recommender, load_config
@@ -45,6 +45,19 @@ def make_splits(records, dataset, protocol, evaluation):
     return train_data, validation, test, known
 
 
+def validate_dataset_interactions(dataset: str, records: list[dict], synthetic: bool) -> None:
+    """Fail fast if config and record interaction semantics disagree."""
+    rating_flags = [row.get("interaction_type") == "rating" for row in records]
+    if any(rating_flags) and not all(rating_flags):
+        raise ValueError("Rating histories and click sessions cannot be mixed")
+    if synthetic:
+        return
+    if dataset == "movielens-1m" and not all(rating_flags):
+        raise ValueError("MovieLens config requires MovieLens rating-history records")
+    if dataset == "retailrocket" and any(rating_flags):
+        raise ValueError("RetailRocket click config cannot consume MovieLens rating histories")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data", type=Path, required=True)
@@ -65,13 +78,16 @@ def main():
     if any(row.get("data_kind") == "synthetic" or str(row["session_id"]).startswith("synthetic_")
            for row in records) and not synthetic:
         parser.error("Synthetic and observed data cannot be mixed")
+    try:
+        for config_path in args.configs:
+            validate_dataset_interactions(load_config(config_path)["dataset"], records, synthetic)
+    except ValueError as exc:
+        parser.error(str(exc))
+    session_lengths = {str(row["session_id"]): len(row.get("items", [])) for row in records}
     raw_runs = []
     for config_path in args.configs:
         base_config = load_config(config_path)
         dataset = "synthetic_click_fixture" if synthetic else base_config["dataset"]
-        if not synthetic and base_config["dataset"] == "movielens-1m" and any(
-                row.get("interaction_type") != "rating" for row in records):
-            parser.error("MovieLens config requires rating-history records")
         for protocol in args.protocols:
             train_data, validation, test, known = make_splits(
                 records, dataset, protocol, base_config["evaluation"])
@@ -87,7 +103,7 @@ def main():
                 model, training_seconds = train(model, train_data, config, checkpoint)
                 k = config["evaluation"].get("k", 10)
                 metrics = evaluate(model, test, k)
-                length_metrics = evaluate_by_session_length(model, test, k)
+                length_metrics = evaluate_by_session_length(model, test, k, session_lengths)
                 shuffle_metrics = compare_shuffled_recommendations(model, test, k, seed)
                 cold_id = max(known) + 1 if known and all(isinstance(item, int) for item in known) else "__new_item__"
                 cold_result = cold_start_capability(model, cold_id)
@@ -96,14 +112,15 @@ def main():
                 if getattr(inner, "kind", None) == "gru" and getattr(inner, "embedding_strategy", None) == "output_embeddings":
                     vectors = inner.model.item_vectors.detach().cpu().numpy()
                     ids = model.encoder.index_to_item
-                    known_query = ids[0]
-                    nearest = nearest_item_neighbors(vectors, ids, known_query, k=5)
+                    query_ids = ids[: min(5, len(ids))]
+                    nearest = nearest_neighbors_for_items(vectors, ids, query_ids, k=5)
                 raw_runs.append({
                     "config": config_path, "model": config["recommender"]["type"],
                     "dataset": dataset, "data_provenance": "synthetic" if synthetic else "local_dataset",
                     "protocol": protocol, "seed": seed, "catalog_size": len(known),
                     "metrics": metrics, "training_seconds": training_seconds,
                     "memory_peak_rss_mb": getattr(model, "training_peak_rss_mb", None),
+                    "length_basis": "original_session_length",
                     "length_buckets": length_metrics, "shuffle_comparison": shuffle_metrics,
                     "cold_start": cold_result, "gru_output_neighbors": nearest,
                     "validation_metrics": evaluate(model, validation, k) if validation else None,

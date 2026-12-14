@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="520" viewBox="0 0 920 520">
+<rect width="100%" height="100%" fill="white"/>
+<text x="460.0" y="30" text-anchor="middle" font-size="20" font-weight="bold">HR@10 by session-prefix length by model · synthetic_click_fixture</text>
+<line x1="100" y1="405" x2="880" y2="405" stroke="#333"/>
+<rect x="117.3" y="74.4" width="52.0" height="330.6" fill="#3978b8"/>
+<text x="143.3" y="430" text-anchor="middle" font-size="13">most_popular · strict_time · 1-2</text>
+<text x="143.3" y="70.0" text-anchor="middle" font-size="12">0.9444 ± 0</text>
+<rect x="204.0" y="55.0" width="52.0" height="350.0" fill="#3978b8"/>
+<text x="230.0" y="430" text-anchor="middle" font-size="13">most_popular · strict_time · 3-5</text>
+<text x="230.0" y="70.0" text-anchor="middle" font-size="12">1 ± 0</text>
+<rect x="290.7" y="55.0" width="52.0" height="350.0" fill="#3978b8"/>
+<text x="316.7" y="430" text-anchor="middle" font-size="13">most_popular · leave_last_out · 3-5</text>
+<text x="316.7" y="70.0" text-anchor="middle" font-size="12">1 ± 0</text>
+<rect x="377.3" y="74.4" width="52.0" height="330.6" fill="#3978b8"/>
+<text x="403.3" y="430" text-anchor="middle" font-size="13">item_knn · strict_time · 1-2</text>
+<text x="403.3" y="70.0" text-anchor="middle" font-size="12">0.9444 ± 0</text>
+<rect x="464.0" y="55.0" width="52.0" height="350.0" fill="#3978b8"/>
+<text x="490.0" y="430" text-anchor="middle" font-size="13">item_knn · strict_time · 3-5</text>
+<text x="490.0" y="70.0" text-anchor="middle" font-size="12">1 ± 0</text>
+<rect x="550.7" y="55.0" width="52.0" height="350.0" fill="#3978b8"/>
+<text x="576.7" y="430" text-anchor="middle" font-size="13">item_knn · leave_last_out · 3-5</text>
+<text x="576.7" y="70.0" text-anchor="middle" font-size="12">1 ± 0</text>
+<rect x="637.3" y="74.4" width="52.0" height="330.6" fill="#3978b8"/>
+<text x="663.3" y="430" text-anchor="middle" font-size="13">session_knn · strict_time · 1-2</text>
+<text x="663.3" y="70.0" text-anchor="middle" font-size="12">0.9444 ± 0</text>
+<rect x="724.0" y="55.0" width="52.0" height="350.0" fill="#3978b8"/>
+<text x="750.0" y="430" text-anchor="middle" font-size="13">session_knn · strict_time · 3-5</text>
+<text x="750.0" y="70.0" text-anchor="middle" font-size="12">1 ± 0</text>
+<rect x="810.7" y="55.0" width="52.0" height="350.0" fill="#3978b8"/>
+<text x="836.7" y="430" text-anchor="middle" font-size="13">session_knn · leave_last_out · 3-5</text>
+<text x="836.7" y="70.0" text-anchor="middle" font-size="12">1 ± 0</text>
+</svg>

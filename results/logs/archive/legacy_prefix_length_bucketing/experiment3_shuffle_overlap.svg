@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="520" viewBox="0 0 920 520">
+<rect width="100%" height="100%" fill="white"/>
+<text x="460.0" y="30" text-anchor="middle" font-size="20" font-weight="bold">Mean top-10 overlap after shuffle by model · synthetic_click_fixture</text>
+<line x1="100" y1="405" x2="880" y2="405" stroke="#333"/>
+<rect x="126.0" y="55.0" width="78.0" height="350.0" fill="#3978b8"/>
+<text x="165.0" y="430" text-anchor="middle" font-size="13">most_popular · strict_time</text>
+<text x="165.0" y="70.0" text-anchor="middle" font-size="12">0.972 ± 0</text>
+<rect x="256.0" y="80.9" width="78.0" height="324.1" fill="#3978b8"/>
+<text x="295.0" y="430" text-anchor="middle" font-size="13">most_popular · leave_last_out</text>
+<text x="295.0" y="72.9" text-anchor="middle" font-size="12">0.9 ± 0</text>
+<rect x="386.0" y="55.0" width="78.0" height="350.0" fill="#3978b8"/>
+<text x="425.0" y="430" text-anchor="middle" font-size="13">item_knn · strict_time</text>
+<text x="425.0" y="70.0" text-anchor="middle" font-size="12">0.972 ± 0</text>
+<rect x="516.0" y="80.9" width="78.0" height="324.1" fill="#3978b8"/>
+<text x="555.0" y="430" text-anchor="middle" font-size="13">item_knn · leave_last_out</text>
+<text x="555.0" y="72.9" text-anchor="middle" font-size="12">0.9 ± 0</text>
+<rect x="646.0" y="55.0" width="78.0" height="350.0" fill="#3978b8"/>
+<text x="685.0" y="430" text-anchor="middle" font-size="13">session_knn · strict_time</text>
+<text x="685.0" y="70.0" text-anchor="middle" font-size="12">0.972 ± 0</text>
+<rect x="776.0" y="80.9" width="78.0" height="324.1" fill="#3978b8"/>
+<text x="815.0" y="430" text-anchor="middle" font-size="13">session_knn · leave_last_out</text>
+<text x="815.0" y="72.9" text-anchor="middle" font-size="12">0.9 ± 0</text>
+</svg>

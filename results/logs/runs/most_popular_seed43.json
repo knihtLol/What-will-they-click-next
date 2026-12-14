@@ -1,0 +1,26 @@
+{
+  "hr@10": 0.96,
+  "ndcg@10": 0.6583644935578851,
+  "latency_ms": 0.009930357336997986,
+  "latency_samples": 25,
+  "queries": 25,
+  "training_seconds": 0.00015338597586378455,
+  "protocol": "strict_time",
+  "seed": 43,
+  "catalog_size": 12,
+  "dataset": "synthetic_click_fixture",
+  "configured_dataset": "retailrocket",
+  "interaction_type": "synthetic_click",
+  "data_provenance": "synthetic",
+  "unseen_targets_excluded": 0,
+  "training_budget_exhausted": false,
+  "memory_peak_rss_mb": 20.609375,
+  "memory_peak_rss_delta_mb": 0.0,
+  "validation_metrics": {
+    "hr@10": 0.7272727272727273,
+    "ndcg@10": 0.21697993985411976,
+    "latency_ms": 0.010391919534992088,
+    "latency_samples": 11,
+    "queries": 11
+  }
+}

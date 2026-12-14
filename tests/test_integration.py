@@ -14,12 +14,16 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from src.data.preprocessing import load_retailrocket
 from src.data.preprocessing import load_movielens_1m
+from src.data.item_metadata import load_retailrocket_categories
 from src.data.sessionization import sessionize_events
 from src.data.splitting import chronological_split, chronological_user_history_split
 from src.evaluation.evaluator import evaluate
+from src.evaluation.experiments import evaluate_by_session_length, compare_shuffled_recommendations, nearest_neighbors_for_items
 from src.recommenders.base import apply_session_input
 from src.training.trainer import train
 from src.utils.config import build_recommender, load_config
+from scripts.dataset_statistics import summarize
+from scripts.run_assignment_experiments import validate_dataset_interactions
 
 
 class SyntheticIntegrationTests(unittest.TestCase):
@@ -83,6 +87,9 @@ class SyntheticIntegrationTests(unittest.TestCase):
                         "--input", str(self.csv_path), "--output", str(data_path), "--provenance", "synthetic"],
                        cwd=ROOT, check=True, capture_output=True, text=True)
         self.assertTrue(data_path.exists())
+        prepared = [json.loads(line) for line in data_path.read_text(encoding="utf-8").splitlines()]
+        self.assertEqual(len({row["visitor_id"] for row in prepared}), 20)
+        self.assertEqual(summarize(prepared)["unique_visitor_count"], 20)
         config = load_config(ROOT / "configs/most_popular.yaml")
         config_path = self.temp_path / "config.yaml"
         config_path.write_text(yaml.safe_dump(config), encoding="utf-8")
@@ -127,6 +134,53 @@ class SyntheticIntegrationTests(unittest.TestCase):
         result_path.write_text(json.dumps({**result, "training_seconds": elapsed,
                                           "interaction_type": "rating"}), encoding="utf-8")
         self.assertEqual(json.loads(result_path.read_text(encoding="utf-8"))["interaction_type"], "rating")
+
+    def test_retailrocket_category_metadata_cutoff_and_tree(self):
+        properties = self.temp_path / "properties.csv"
+        properties.write_text("timestamp,itemid,property,value\n"
+                              "10,1,categoryid,3\n20,1,categoryid,4\n"
+                              "10,2,categoryid,3\n30,3,categoryid,99\n", encoding="utf-8")
+        tree = self.temp_path / "category_tree.csv"
+        tree.write_text("categoryid,parentid\n1,\n2,1\n3,2\n4,1\n", encoding="utf-8")
+        categories = load_retailrocket_categories([properties], tree, cutoff_timestamp=15)
+        self.assertEqual(categories, {1: 1, 2: 1})
+
+    def test_experiment_runner_rejects_rating_click_dataset_mismatch(self):
+        ratings = [{"session_id": "u1", "interaction_type": "rating"}]
+        clicks = [{"session_id": "s1", "interaction_type": "click"}]
+        with self.assertRaisesRegex(ValueError, "cannot consume MovieLens"):
+            validate_dataset_interactions("retailrocket", ratings, synthetic=False)
+        with self.assertRaisesRegex(ValueError, "requires MovieLens"):
+            validate_dataset_interactions("movielens-1m", clicks, synthetic=False)
+        validate_dataset_interactions("retailrocket", clicks, synthetic=False)
+        validate_dataset_interactions("retailrocket", ratings, synthetic=True)
+
+    def test_session_buckets_use_original_session_lengths(self):
+        class Model:
+            def recommend(self, session, k):
+                return [10, 11]
+        queries = [("short-prefix", [1], 10), ("long-prefix", [1, 2], 11)]
+        result = evaluate_by_session_length(Model(), queries, session_lengths={"short-prefix": 8,
+                                                                               "long-prefix": 12})
+        self.assertEqual(set(result), {"6-10", "11+"})
+
+    def test_shuffled_overlap_handles_short_catalog_rankings(self):
+        class Model:
+            def recommend(self, session, k):
+                return [10, 11]
+        result = compare_shuffled_recommendations(Model(), [("s", [1], 10)], k=10, seed=1)
+        self.assertEqual(result["mean_top_k_overlap"], 1.0)
+
+    def test_multiple_item_neighbor_helper_when_numpy_available(self):
+        try:
+            import numpy as np
+        except ImportError:
+            self.skipTest("NumPy is optional")
+        vectors = np.array([[1., 0.], [.9, .1], [0., 1.], [.1, .9], [-1., 0.], [0., -1.]], dtype="float32")
+        result = nearest_neighbors_for_items(vectors, [10, 11, 12, 13, 14, 15], [10, 12], k=5)
+        self.assertEqual(len(result), 2)
+        self.assertEqual(len(result[10]), 5)
+        self.assertEqual(result[10][0]["item_id"], 11)
 
     def test_neural_end_to_end_if_torch_available(self):
         try:

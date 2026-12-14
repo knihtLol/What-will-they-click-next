@@ -1,0 +1,37 @@
+{
+  "audited_at_utc": "2026-12-14T17:37:46.599304+00:00",
+  "runtime": {
+    "python": "3.11.17",
+    "cpu_count": 14,
+    "memory_total_bytes": 15656198144,
+    "nvidia_smi_available": false
+  },
+  "raw_data_files": [],
+  "required_dataset_files_present": {
+    "retailrocket_events_csv": false,
+    "movielens_1m_ratings": false
+  },
+  "available_modules": {
+    "numpy": false,
+    "pandas": false,
+    "torch": false,
+    "pyspark": false,
+    "hnswlib": false,
+    "scipy": false,
+    "sklearn": false,
+    "matplotlib": false,
+    "yaml": true,
+    "kagglehub": true
+  },
+  "kagglehub_credentials_available": true,
+  "assignment_runner": {
+    "run_count": 18,
+    "observed_run_count": 0,
+    "run_counts_by_dataset_and_model": {
+      "synthetic_click_fixture/item_knn": 6,
+      "synthetic_click_fixture/most_popular": 6,
+      "synthetic_click_fixture/session_knn": 6
+    }
+  },
+  "interpretation": "This is an environment and provenance audit, not an experiment result."
+}

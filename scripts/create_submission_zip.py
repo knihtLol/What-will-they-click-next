@@ -5,8 +5,10 @@ from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
-INCLUDE = [".gitignore", "README.md", "IMPLEMENTATION_STATUS.md", "requirements.txt", "main.py",
-           "Project 5 What will they click next.pdf", "configs", "src", "scripts", "tests",
+INCLUDE = [".gitignore", "README.md", "IMPLEMENTATION_STATUS.md", "IMPLEMENTATION_PLAN.md",
+           "DEFENSE_GUIDE.md", "FINAL_REPORT.md",
+           "FINAL_REPORT.pdf", "requirements.txt", "main.py", "download_retailrocket.py",
+           "configs", "src", "scripts", "tests",
            "data/README.md", "data/processed/synthetic_sessions.jsonl", "results/tables",
            "results/plots", "results/logs"]
 
@@ -17,7 +19,7 @@ def allowed(path: Path, archive_path: str) -> bool:
         return False
     if parts[:2] == ("data", "raw"):
         return False
-    if path.suffix in {".pyc", ".pyo", ".tmp"}:
+    if path.suffix in {".pyc", ".pyo", ".tmp", ".pt", ".pth"}:
         return False
     if archive_path in {"results/logs/active_config.yaml", "results/logs/active_metrics.json"}:
         return False

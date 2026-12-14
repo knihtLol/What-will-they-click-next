@@ -17,6 +17,7 @@ def summarize(records):
     total_events = 0
     missing_timestamps = 0
     interactions = set()
+    visitor_ids, user_ids = set(), set()
     timestamps = []
     for record in records:
         items = record.get("items", [])
@@ -28,11 +29,17 @@ def summarize(records):
             timestamps.extend(times)
         interactions.add("synthetic_click" if record.get("data_kind") == "synthetic"
                          else record.get("interaction_type", "click"))
+        if record.get("visitor_id") is not None:
+            visitor_ids.add(str(record["visitor_id"]))
+        if record.get("user_id") is not None:
+            user_ids.add(str(record["user_id"]))
     return {
         "dataset": records[0].get("dataset", "unspecified") if records else "empty",
         "data_provenance": records[0].get("data_kind", "unspecified") if records else "unknown",
         "interaction_types": sorted(interactions),
         "sequence_count": len(records),
+        "unique_visitor_count": len(visitor_ids) if visitor_ids else None,
+        "unique_user_count": len(user_ids) if user_ids else None,
         "interaction_count": total_events,
         "unique_item_count": len(unique_items),
         "sequence_length_mean": fmean(lengths) if lengths else 0,

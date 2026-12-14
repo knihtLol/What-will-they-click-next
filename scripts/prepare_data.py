@@ -28,8 +28,11 @@ def main():
         rows = sessionize_events(events)
         sequences = defaultdict(list)
         for row in rows:
-            sequences[str(row["session_id"])].append({"item_id": row["item_id"], "timestamp": row["timestamp"]})
-        records = [{"session_id": sid, "items": [x["item_id"] for x in sorted(values, key=lambda x: x["timestamp"])],
+            sequences[str(row["session_id"])].append({"visitor_id": row["visitor_id"],
+                                                       "item_id": row["item_id"],
+                                                       "timestamp": row["timestamp"]})
+        records = [{"session_id": sid, "visitor_id": str(values[0]["visitor_id"]),
+                    "items": [x["item_id"] for x in sorted(values, key=lambda x: x["timestamp"])],
                     "timestamps": [x["timestamp"] for x in sorted(values, key=lambda x: x["timestamp"])]}
                    for sid, values in sequences.items()]
     else:
@@ -93,6 +96,11 @@ def prepare_with_spark(dataset, source, destination, provenance="observed"):
         F.transform("ordered_events", lambda item: item["item_id"]).alias("items"),
         F.transform("ordered_events", lambda item: item["timestamp"]).alias("timestamps"),
     )
+    if dataset == "retailrocket":
+        output = output.join(sessions.select("session_id", "visitor_id").dropDuplicates(["session_id"]),
+                             on="session_id", how="left")
+    else:
+        output = output.withColumn("user_id", F.regexp_replace("session_id", "^movielens_user_", ""))
     if interaction:
         output = output.withColumn("interaction_type", F.lit(interaction)).withColumn(
             "ratings", F.transform("ordered_events", lambda item: item["rating"]))

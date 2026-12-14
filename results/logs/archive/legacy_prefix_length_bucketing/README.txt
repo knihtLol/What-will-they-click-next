@@ -1,0 +1,1 @@
+Archived before correcting experiment 2: historical length buckets were based on query-prefix length, not original full session length. These files are retained for provenance and should not be presented as corrected Q2 results. Source data and values are synthetic.

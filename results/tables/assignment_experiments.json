@@ -1,0 +1,1236 @@
+{
+  "runs": [
+    {
+      "config": "configs/most_popular.yaml",
+      "model": "most_popular",
+      "dataset": "synthetic_click_fixture",
+      "data_provenance": "synthetic",
+      "protocol": "strict_time",
+      "seed": 42,
+      "catalog_size": 12,
+      "metrics": {
+        "hr@10": 0.96,
+        "ndcg@10": 0.6583644935578851,
+        "latency_ms": 0.008178921416401863,
+        "latency_samples": 25,
+        "queries": 25
+      },
+      "training_seconds": 0.00013690802734345198,
+      "memory_peak_rss_mb": 21.07421875,
+      "length_basis": "original_session_length",
+      "length_buckets": {
+        "3-5": {
+          "hr@10": 0.96,
+          "ndcg@10": 0.6583644935578851,
+          "latency_ms": 0.007285119500011206,
+          "latency_samples": 25,
+          "queries": 25
+        }
+      },
+      "shuffle_comparison": {
+        "original": {
+          "hr@10": 0.96,
+          "ndcg@10": 0.6583644935578851,
+          "latency_ms": 0.006881726440042257,
+          "latency_samples": 25,
+          "queries": 25
+        },
+        "shuffled": {
+          "hr@10": 0.96,
+          "ndcg@10": 0.6583644935578851,
+          "latency_ms": 0.006842282600700855,
+          "latency_samples": 25,
+          "queries": 25
+        },
+        "mean_top_k_overlap": 1.0,
+        "queries": 25
+      },
+      "cold_start": {
+        "item_id": 12,
+        "known_from_training_interactions": false,
+        "recommendable_without_features": false,
+        "limitation": "Interaction-only models have no item vector or evidence for an unseen item."
+      },
+      "gru_output_neighbors": [],
+      "validation_metrics": {
+        "hr@10": 0.7272727272727273,
+        "ndcg@10": 0.21697993985411976,
+        "latency_ms": 0.006816736210814931,
+        "latency_samples": 11,
+        "queries": 11
+      }
+    },
+    {
+      "config": "configs/most_popular.yaml",
+      "model": "most_popular",
+      "dataset": "synthetic_click_fixture",
+      "data_provenance": "synthetic",
+      "protocol": "strict_time",
+      "seed": 43,
+      "catalog_size": 12,
+      "metrics": {
+        "hr@10": 0.96,
+        "ndcg@10": 0.6583644935578851,
+        "latency_ms": 0.008197366259992123,
+        "latency_samples": 25,
+        "queries": 25
+      },
+      "training_seconds": 8.915294893085957e-05,
+      "memory_peak_rss_mb": 21.19921875,
+      "length_basis": "original_session_length",
+      "length_buckets": {
+        "3-5": {
+          "hr@10": 0.96,
+          "ndcg@10": 0.6583644935578851,
+          "latency_ms": 0.007391194812953472,
+          "latency_samples": 25,
+          "queries": 25
+        }
+      },
+      "shuffle_comparison": {
+        "original": {
+          "hr@10": 0.96,
+          "ndcg@10": 0.6583644935578851,
+          "latency_ms": 0.006889484357088804,
+          "latency_samples": 25,
+          "queries": 25
+        },
+        "shuffled": {
+          "hr@10": 0.96,
+          "ndcg@10": 0.6583644935578851,
+          "latency_ms": 0.006566799711436033,
+          "latency_samples": 25,
+          "queries": 25
+        },
+        "mean_top_k_overlap": 1.0,
+        "queries": 25
+      },
+      "cold_start": {
+        "item_id": 12,
+        "known_from_training_interactions": false,
+        "recommendable_without_features": false,
+        "limitation": "Interaction-only models have no item vector or evidence for an unseen item."
+      },
+      "gru_output_neighbors": [],
+      "validation_metrics": {
+        "hr@10": 0.7272727272727273,
+        "ndcg@10": 0.21697993985411976,
+        "latency_ms": 0.007499633780257268,
+        "latency_samples": 11,
+        "queries": 11
+      }
+    },
+    {
+      "config": "configs/most_popular.yaml",
+      "model": "most_popular",
+      "dataset": "synthetic_click_fixture",
+      "data_provenance": "synthetic",
+      "protocol": "strict_time",
+      "seed": 44,
+      "catalog_size": 12,
+      "metrics": {
+        "hr@10": 0.96,
+        "ndcg@10": 0.6583644935578851,
+        "latency_ms": 0.006919119041413069,
+        "latency_samples": 25,
+        "queries": 25
+      },
+      "training_seconds": 9.28420340642333e-05,
+      "memory_peak_rss_mb": 21.19921875,
+      "length_basis": "original_session_length",
+      "length_buckets": {
+        "3-5": {
+          "hr@10": 0.96,
+          "ndcg@10": 0.6583644935578851,
+          "latency_ms": 0.007011007983237505,
+          "latency_samples": 25,
+          "queries": 25
+        }
+      },
+      "shuffle_comparison": {
+        "original": {
+          "hr@10": 0.96,
+          "ndcg@10": 0.6583644935578851,
+          "latency_ms": 0.007120000664144754,
+          "latency_samples": 25,
+          "queries": 25
+        },
+        "shuffled": {
+          "hr@10": 0.96,
+          "ndcg@10": 0.6583644935578851,
+          "latency_ms": 0.006820200942456722,
+          "latency_samples": 25,
+          "queries": 25
+        },
+        "mean_top_k_overlap": 1.0,
+        "queries": 25
+      },
+      "cold_start": {
+        "item_id": 12,
+        "known_from_training_interactions": false,
+        "recommendable_without_features": false,
+        "limitation": "Interaction-only models have no item vector or evidence for an unseen item."
+      },
+      "gru_output_neighbors": [],
+      "validation_metrics": {
+        "hr@10": 0.7272727272727273,
+        "ndcg@10": 0.21697993985411976,
+        "latency_ms": 0.007170723454857414,
+        "latency_samples": 11,
+        "queries": 11
+      }
+    },
+    {
+      "config": "configs/most_popular.yaml",
+      "model": "most_popular",
+      "dataset": "synthetic_click_fixture",
+      "data_provenance": "synthetic",
+      "protocol": "leave_last_out",
+      "seed": 42,
+      "catalog_size": 12,
+      "metrics": {
+        "hr@10": 1.0,
+        "ndcg@10": 0.6023069558576509,
+        "latency_ms": 0.0071742610695461435,
+        "latency_samples": 30,
+        "queries": 30
+      },
+      "training_seconds": 7.842294871807098e-05,
+      "memory_peak_rss_mb": 21.19921875,
+      "length_basis": "original_session_length",
+      "length_buckets": {
+        "3-5": {
+          "hr@10": 1.0,
+          "ndcg@10": 0.6023069558576509,
+          "latency_ms": 0.006989436224102974,
+          "latency_samples": 30,
+          "queries": 30
+        }
+      },
+      "shuffle_comparison": {
+        "original": {
+          "hr@10": 1.0,
+          "ndcg@10": 0.6023069558576509,
+          "latency_ms": 0.00753197236917913,
+          "latency_samples": 30,
+          "queries": 30
+        },
+        "shuffled": {
+          "hr@10": 1.0,
+          "ndcg@10": 0.6023069558576509,
+          "latency_ms": 0.00690646314372619,
+          "latency_samples": 30,
+          "queries": 30
+        },
+        "mean_top_k_overlap": 1.0,
+        "queries": 30
+      },
+      "cold_start": {
+        "item_id": 12,
+        "known_from_training_interactions": false,
+        "recommendable_without_features": false,
+        "limitation": "Interaction-only models have no item vector or evidence for an unseen item."
+      },
+      "gru_output_neighbors": [],
+      "validation_metrics": null
+    },
+    {
+      "config": "configs/most_popular.yaml",
+      "model": "most_popular",
+      "dataset": "synthetic_click_fixture",
+      "data_provenance": "synthetic",
+      "protocol": "leave_last_out",
+      "seed": 43,
+      "catalog_size": 12,
+      "metrics": {
+        "hr@10": 1.0,
+        "ndcg@10": 0.6023069558576509,
+        "latency_ms": 0.007488440799837311,
+        "latency_samples": 30,
+        "queries": 30
+      },
+      "training_seconds": 8.736399468034506e-05,
+      "memory_peak_rss_mb": 21.19921875,
+      "length_basis": "original_session_length",
+      "length_buckets": {
+        "3-5": {
+          "hr@10": 1.0,
+          "ndcg@10": 0.6023069558576509,
+          "latency_ms": 0.006981329837193091,
+          "latency_samples": 30,
+          "queries": 30
+        }
+      },
+      "shuffle_comparison": {
+        "original": {
+          "hr@10": 1.0,
+          "ndcg@10": 0.6023069558576509,
+          "latency_ms": 0.007909268606454134,
+          "latency_samples": 30,
+          "queries": 30
+        },
+        "shuffled": {
+          "hr@10": 1.0,
+          "ndcg@10": 0.6023069558576509,
+          "latency_ms": 0.006921065505594015,
+          "latency_samples": 30,
+          "queries": 30
+        },
+        "mean_top_k_overlap": 1.0,
+        "queries": 30
+      },
+      "cold_start": {
+        "item_id": 12,
+        "known_from_training_interactions": false,
+        "recommendable_without_features": false,
+        "limitation": "Interaction-only models have no item vector or evidence for an unseen item."
+      },
+      "gru_output_neighbors": [],
+      "validation_metrics": null
+    },
+    {
+      "config": "configs/most_popular.yaml",
+      "model": "most_popular",
+      "dataset": "synthetic_click_fixture",
+      "data_provenance": "synthetic",
+      "protocol": "leave_last_out",
+      "seed": 44,
+      "catalog_size": 12,
+      "metrics": {
+        "hr@10": 1.0,
+        "ndcg@10": 0.6023069558576509,
+        "latency_ms": 0.007977674249559641,
+        "latency_samples": 30,
+        "queries": 30
+      },
+      "training_seconds": 8.575804531574249e-05,
+      "memory_peak_rss_mb": 21.19921875,
+      "length_basis": "original_session_length",
+      "length_buckets": {
+        "3-5": {
+          "hr@10": 1.0,
+          "ndcg@10": 0.6023069558576509,
+          "latency_ms": 0.007090603079025944,
+          "latency_samples": 30,
+          "queries": 30
+        }
+      },
+      "shuffle_comparison": {
+        "original": {
+          "hr@10": 1.0,
+          "ndcg@10": 0.6023069558576509,
+          "latency_ms": 0.006846237617234389,
+          "latency_samples": 30,
+          "queries": 30
+        },
+        "shuffled": {
+          "hr@10": 1.0,
+          "ndcg@10": 0.6023069558576509,
+          "latency_ms": 0.006664699564377467,
+          "latency_samples": 30,
+          "queries": 30
+        },
+        "mean_top_k_overlap": 1.0,
+        "queries": 30
+      },
+      "cold_start": {
+        "item_id": 12,
+        "known_from_training_interactions": false,
+        "recommendable_without_features": false,
+        "limitation": "Interaction-only models have no item vector or evidence for an unseen item."
+      },
+      "gru_output_neighbors": [],
+      "validation_metrics": null
+    },
+    {
+      "config": "configs/item_knn.yaml",
+      "model": "item_knn",
+      "dataset": "synthetic_click_fixture",
+      "data_provenance": "synthetic",
+      "protocol": "strict_time",
+      "seed": 42,
+      "catalog_size": 12,
+      "metrics": {
+        "hr@10": 0.96,
+        "ndcg@10": 0.8263232937313257,
+        "latency_ms": 0.018898160196840763,
+        "latency_samples": 25,
+        "queries": 25
+      },
+      "training_seconds": 0.00042027898598462343,
+      "memory_peak_rss_mb": 21.19921875,
+      "length_basis": "original_session_length",
+      "length_buckets": {
+        "3-5": {
+          "hr@10": 0.96,
+          "ndcg@10": 0.8263232937313257,
+          "latency_ms": 0.025087534449994564,
+          "latency_samples": 25,
+          "queries": 25
+        }
+      },
+      "shuffle_comparison": {
+        "original": {
+          "hr@10": 0.96,
+          "ndcg@10": 0.8263232937313257,
+          "latency_ms": 0.018309480510652065,
+          "latency_samples": 25,
+          "queries": 25
+        },
+        "shuffled": {
+          "hr@10": 0.96,
+          "ndcg@10": 0.7229836247313339,
+          "latency_ms": 0.017703247722238302,
+          "latency_samples": 25,
+          "queries": 25
+        },
+        "mean_top_k_overlap": 1.0,
+        "queries": 25
+      },
+      "cold_start": {
+        "item_id": 12,
+        "known_from_training_interactions": false,
+        "recommendable_without_features": false,
+        "limitation": "Interaction-only models have no item vector or evidence for an unseen item."
+      },
+      "gru_output_neighbors": [],
+      "validation_metrics": {
+        "hr@10": 0.9090909090909091,
+        "ndcg@10": 0.614470770087355,
+        "latency_ms": 0.01729699910025705,
+        "latency_samples": 11,
+        "queries": 11
+      }
+    },
+    {
+      "config": "configs/item_knn.yaml",
+      "model": "item_knn",
+      "dataset": "synthetic_click_fixture",
+      "data_provenance": "synthetic",
+      "protocol": "strict_time",
+      "seed": 43,
+      "catalog_size": 12,
+      "metrics": {
+        "hr@10": 0.96,
+        "ndcg@10": 0.8263232937313257,
+        "latency_ms": 0.018873594235628843,
+        "latency_samples": 25,
+        "queries": 25
+      },
+      "training_seconds": 0.0003389210323803127,
+      "memory_peak_rss_mb": 21.19921875,
+      "length_basis": "original_session_length",
+      "length_buckets": {
+        "3-5": {
+          "hr@10": 0.96,
+          "ndcg@10": 0.8263232937313257,
+          "latency_ms": 0.017651556991040707,
+          "latency_samples": 25,
+          "queries": 25
+        }
+      },
+      "shuffle_comparison": {
+        "original": {
+          "hr@10": 0.96,
+          "ndcg@10": 0.8263232937313257,
+          "latency_ms": 0.018908476922661066,
+          "latency_samples": 25,
+          "queries": 25
+        },
+        "shuffled": {
+          "hr@10": 0.96,
+          "ndcg@10": 0.7377464345884756,
+          "latency_ms": 0.017418882343918085,
+          "latency_samples": 25,
+          "queries": 25
+        },
+        "mean_top_k_overlap": 1.0,
+        "queries": 25
+      },
+      "cold_start": {
+        "item_id": 12,
+        "known_from_training_interactions": false,
+        "recommendable_without_features": false,
+        "limitation": "Interaction-only models have no item vector or evidence for an unseen item."
+      },
+      "gru_output_neighbors": [],
+      "validation_metrics": {
+        "hr@10": 0.9090909090909091,
+        "ndcg@10": 0.614470770087355,
+        "latency_ms": 0.01774126642637632,
+        "latency_samples": 11,
+        "queries": 11
+      }
+    },
+    {
+      "config": "configs/item_knn.yaml",
+      "model": "item_knn",
+      "dataset": "synthetic_click_fixture",
+      "data_provenance": "synthetic",
+      "protocol": "strict_time",
+      "seed": 44,
+      "catalog_size": 12,
+      "metrics": {
+        "hr@10": 0.96,
+        "ndcg@10": 0.8263232937313257,
+        "latency_ms": 0.017862515524029732,
+        "latency_samples": 25,
+        "queries": 25
+      },
+      "training_seconds": 0.00029484403785318136,
+      "memory_peak_rss_mb": 21.19921875,
+      "length_basis": "original_session_length",
+      "length_buckets": {
+        "3-5": {
+          "hr@10": 0.96,
+          "ndcg@10": 0.8263232937313257,
+          "latency_ms": 0.01760283950716257,
+          "latency_samples": 25,
+          "queries": 25
+        }
+      },
+      "shuffle_comparison": {
+        "original": {
+          "hr@10": 0.96,
+          "ndcg@10": 0.8263232937313257,
+          "latency_ms": 0.017376751638948917,
+          "latency_samples": 25,
+          "queries": 25
+        },
+        "shuffled": {
+          "hr@10": 0.96,
+          "ndcg@10": 0.7525092444456173,
+          "latency_ms": 0.01739079598337412,
+          "latency_samples": 25,
+          "queries": 25
+        },
+        "mean_top_k_overlap": 1.0,
+        "queries": 25
+      },
+      "cold_start": {
+        "item_id": 12,
+        "known_from_training_interactions": false,
+        "recommendable_without_features": false,
+        "limitation": "Interaction-only models have no item vector or evidence for an unseen item."
+      },
+      "gru_output_neighbors": [],
+      "validation_metrics": {
+        "hr@10": 0.9090909090909091,
+        "ndcg@10": 0.614470770087355,
+        "latency_ms": 0.017530274238776077,
+        "latency_samples": 11,
+        "queries": 11
+      }
+    },
+    {
+      "config": "configs/item_knn.yaml",
+      "model": "item_knn",
+      "dataset": "synthetic_click_fixture",
+      "data_provenance": "synthetic",
+      "protocol": "leave_last_out",
+      "seed": 42,
+      "catalog_size": 12,
+      "metrics": {
+        "hr@10": 1.0,
+        "ndcg@10": 1.0,
+        "latency_ms": 0.020532663135478895,
+        "latency_samples": 30,
+        "queries": 30
+      },
+      "training_seconds": 0.00032880197977647185,
+      "memory_peak_rss_mb": 21.19921875,
+      "length_basis": "original_session_length",
+      "length_buckets": {
+        "3-5": {
+          "hr@10": 1.0,
+          "ndcg@10": 1.0,
+          "latency_ms": 0.019447590845326584,
+          "latency_samples": 30,
+          "queries": 30
+        }
+      },
+      "shuffle_comparison": {
+        "original": {
+          "hr@10": 1.0,
+          "ndcg@10": 1.0,
+          "latency_ms": 0.019556365441530943,
+          "latency_samples": 30,
+          "queries": 30
+        },
+        "shuffled": {
+          "hr@10": 1.0,
+          "ndcg@10": 0.8031625352381107,
+          "latency_ms": 0.020050802656138938,
+          "latency_samples": 30,
+          "queries": 30
+        },
+        "mean_top_k_overlap": 1.0,
+        "queries": 30
+      },
+      "cold_start": {
+        "item_id": 12,
+        "known_from_training_interactions": false,
+        "recommendable_without_features": false,
+        "limitation": "Interaction-only models have no item vector or evidence for an unseen item."
+      },
+      "gru_output_neighbors": [],
+      "validation_metrics": null
+    },
+    {
+      "config": "configs/item_knn.yaml",
+      "model": "item_knn",
+      "dataset": "synthetic_click_fixture",
+      "data_provenance": "synthetic",
+      "protocol": "leave_last_out",
+      "seed": 43,
+      "catalog_size": 12,
+      "metrics": {
+        "hr@10": 1.0,
+        "ndcg@10": 1.0,
+        "latency_ms": 0.019691436318680644,
+        "latency_samples": 30,
+        "queries": 30
+      },
+      "training_seconds": 0.00031554599991068244,
+      "memory_peak_rss_mb": 21.19921875,
+      "length_basis": "original_session_length",
+      "length_buckets": {
+        "3-5": {
+          "hr@10": 1.0,
+          "ndcg@10": 1.0,
+          "latency_ms": 0.019668795478840668,
+          "latency_samples": 30,
+          "queries": 30
+        }
+      },
+      "shuffle_comparison": {
+        "original": {
+          "hr@10": 1.0,
+          "ndcg@10": 1.0,
+          "latency_ms": 0.01908930134959519,
+          "latency_samples": 30,
+          "queries": 30
+        },
+        "shuffled": {
+          "hr@10": 1.0,
+          "ndcg@10": 0.8031625352381107,
+          "latency_ms": 0.01989460433833301,
+          "latency_samples": 30,
+          "queries": 30
+        },
+        "mean_top_k_overlap": 1.0,
+        "queries": 30
+      },
+      "cold_start": {
+        "item_id": 12,
+        "known_from_training_interactions": false,
+        "recommendable_without_features": false,
+        "limitation": "Interaction-only models have no item vector or evidence for an unseen item."
+      },
+      "gru_output_neighbors": [],
+      "validation_metrics": null
+    },
+    {
+      "config": "configs/item_knn.yaml",
+      "model": "item_knn",
+      "dataset": "synthetic_click_fixture",
+      "data_provenance": "synthetic",
+      "protocol": "leave_last_out",
+      "seed": 44,
+      "catalog_size": 12,
+      "metrics": {
+        "hr@10": 1.0,
+        "ndcg@10": 1.0,
+        "latency_ms": 0.019370403606444597,
+        "latency_samples": 30,
+        "queries": 30
+      },
+      "training_seconds": 0.00030877295648679137,
+      "memory_peak_rss_mb": 21.19921875,
+      "length_basis": "original_session_length",
+      "length_buckets": {
+        "3-5": {
+          "hr@10": 1.0,
+          "ndcg@10": 1.0,
+          "latency_ms": 0.0187630260673662,
+          "latency_samples": 30,
+          "queries": 30
+        }
+      },
+      "shuffle_comparison": {
+        "original": {
+          "hr@10": 1.0,
+          "ndcg@10": 1.0,
+          "latency_ms": 0.019707191192234557,
+          "latency_samples": 30,
+          "queries": 30
+        },
+        "shuffled": {
+          "hr@10": 1.0,
+          "ndcg@10": 0.8277672183333469,
+          "latency_ms": 0.019280965595195692,
+          "latency_samples": 30,
+          "queries": 30
+        },
+        "mean_top_k_overlap": 1.0,
+        "queries": 30
+      },
+      "cold_start": {
+        "item_id": 12,
+        "known_from_training_interactions": false,
+        "recommendable_without_features": false,
+        "limitation": "Interaction-only models have no item vector or evidence for an unseen item."
+      },
+      "gru_output_neighbors": [],
+      "validation_metrics": null
+    },
+    {
+      "config": "configs/session_knn.yaml",
+      "model": "session_knn",
+      "dataset": "synthetic_click_fixture",
+      "data_provenance": "synthetic",
+      "protocol": "strict_time",
+      "seed": 42,
+      "catalog_size": 12,
+      "metrics": {
+        "hr@10": 0.96,
+        "ndcg@10": 0.8706117233027508,
+        "latency_ms": 0.03548336448147893,
+        "latency_samples": 25,
+        "queries": 25
+      },
+      "training_seconds": 0.0001775960554368794,
+      "memory_peak_rss_mb": 21.19921875,
+      "length_basis": "original_session_length",
+      "length_buckets": {
+        "3-5": {
+          "hr@10": 0.96,
+          "ndcg@10": 0.8706117233027508,
+          "latency_ms": 0.03436275525018573,
+          "latency_samples": 25,
+          "queries": 25
+        }
+      },
+      "shuffle_comparison": {
+        "original": {
+          "hr@10": 0.96,
+          "ndcg@10": 0.8706117233027508,
+          "latency_ms": 0.03376384498551488,
+          "latency_samples": 25,
+          "queries": 25
+        },
+        "shuffled": {
+          "hr@10": 0.96,
+          "ndcg@10": 0.8706117233027508,
+          "latency_ms": 0.03256864147260785,
+          "latency_samples": 25,
+          "queries": 25
+        },
+        "mean_top_k_overlap": 1.0,
+        "queries": 25
+      },
+      "cold_start": {
+        "item_id": 12,
+        "known_from_training_interactions": false,
+        "recommendable_without_features": false,
+        "limitation": "Interaction-only models have no item vector or evidence for an unseen item."
+      },
+      "gru_output_neighbors": [],
+      "validation_metrics": {
+        "hr@10": 0.9090909090909091,
+        "ndcg@10": 0.7822299730094197,
+        "latency_ms": 0.03184054830026897,
+        "latency_samples": 11,
+        "queries": 11
+      }
+    },
+    {
+      "config": "configs/session_knn.yaml",
+      "model": "session_knn",
+      "dataset": "synthetic_click_fixture",
+      "data_provenance": "synthetic",
+      "protocol": "strict_time",
+      "seed": 43,
+      "catalog_size": 12,
+      "metrics": {
+        "hr@10": 0.96,
+        "ndcg@10": 0.8706117233027508,
+        "latency_ms": 0.03399495966732502,
+        "latency_samples": 25,
+        "queries": 25
+      },
+      "training_seconds": 0.00013394001871347427,
+      "memory_peak_rss_mb": 21.19921875,
+      "length_basis": "original_session_length",
+      "length_buckets": {
+        "3-5": {
+          "hr@10": 0.96,
+          "ndcg@10": 0.8706117233027508,
+          "latency_ms": 0.03341375384479761,
+          "latency_samples": 25,
+          "queries": 25
+        }
+      },
+      "shuffle_comparison": {
+        "original": {
+          "hr@10": 0.96,
+          "ndcg@10": 0.8706117233027508,
+          "latency_ms": 0.031725759617984295,
+          "latency_samples": 25,
+          "queries": 25
+        },
+        "shuffled": {
+          "hr@10": 0.96,
+          "ndcg@10": 0.8706117233027508,
+          "latency_ms": 0.0327725219540298,
+          "latency_samples": 25,
+          "queries": 25
+        },
+        "mean_top_k_overlap": 1.0,
+        "queries": 25
+      },
+      "cold_start": {
+        "item_id": 12,
+        "known_from_training_interactions": false,
+        "recommendable_without_features": false,
+        "limitation": "Interaction-only models have no item vector or evidence for an unseen item."
+      },
+      "gru_output_neighbors": [],
+      "validation_metrics": {
+        "hr@10": 0.9090909090909091,
+        "ndcg@10": 0.7822299730094197,
+        "latency_ms": 0.029553738634356043,
+        "latency_samples": 11,
+        "queries": 11
+      }
+    },
+    {
+      "config": "configs/session_knn.yaml",
+      "model": "session_knn",
+      "dataset": "synthetic_click_fixture",
+      "data_provenance": "synthetic",
+      "protocol": "strict_time",
+      "seed": 44,
+      "catalog_size": 12,
+      "metrics": {
+        "hr@10": 0.96,
+        "ndcg@10": 0.8706117233027508,
+        "latency_ms": 0.03374985186383128,
+        "latency_samples": 25,
+        "queries": 25
+      },
+      "training_seconds": 0.0001114149927161634,
+      "memory_peak_rss_mb": 21.19921875,
+      "length_basis": "original_session_length",
+      "length_buckets": {
+        "3-5": {
+          "hr@10": 0.96,
+          "ndcg@10": 0.8706117233027508,
+          "latency_ms": 0.07568339817225933,
+          "latency_samples": 25,
+          "queries": 25
+        }
+      },
+      "shuffle_comparison": {
+        "original": {
+          "hr@10": 0.96,
+          "ndcg@10": 0.8706117233027508,
+          "latency_ms": 0.04732460016384721,
+          "latency_samples": 25,
+          "queries": 25
+        },
+        "shuffled": {
+          "hr@10": 0.96,
+          "ndcg@10": 0.8706117233027508,
+          "latency_ms": 0.03318880219012499,
+          "latency_samples": 25,
+          "queries": 25
+        },
+        "mean_top_k_overlap": 1.0,
+        "queries": 25
+      },
+      "cold_start": {
+        "item_id": 12,
+        "known_from_training_interactions": false,
+        "recommendable_without_features": false,
+        "limitation": "Interaction-only models have no item vector or evidence for an unseen item."
+      },
+      "gru_output_neighbors": [],
+      "validation_metrics": {
+        "hr@10": 0.9090909090909091,
+        "ndcg@10": 0.7822299730094197,
+        "latency_ms": 0.032717367337847296,
+        "latency_samples": 11,
+        "queries": 11
+      }
+    },
+    {
+      "config": "configs/session_knn.yaml",
+      "model": "session_knn",
+      "dataset": "synthetic_click_fixture",
+      "data_provenance": "synthetic",
+      "protocol": "leave_last_out",
+      "seed": 42,
+      "catalog_size": 12,
+      "metrics": {
+        "hr@10": 1.0,
+        "ndcg@10": 1.0,
+        "latency_ms": 0.03840519736210505,
+        "latency_samples": 30,
+        "queries": 30
+      },
+      "training_seconds": 0.00012068799696862698,
+      "memory_peak_rss_mb": 21.32421875,
+      "length_basis": "original_session_length",
+      "length_buckets": {
+        "3-5": {
+          "hr@10": 1.0,
+          "ndcg@10": 1.0,
+          "latency_ms": 0.038012730268140636,
+          "latency_samples": 30,
+          "queries": 30
+        }
+      },
+      "shuffle_comparison": {
+        "original": {
+          "hr@10": 1.0,
+          "ndcg@10": 1.0,
+          "latency_ms": 0.03996586116651694,
+          "latency_samples": 30,
+          "queries": 30
+        },
+        "shuffled": {
+          "hr@10": 1.0,
+          "ndcg@10": 1.0,
+          "latency_ms": 0.0366079310576121,
+          "latency_samples": 30,
+          "queries": 30
+        },
+        "mean_top_k_overlap": 1.0,
+        "queries": 30
+      },
+      "cold_start": {
+        "item_id": 12,
+        "known_from_training_interactions": false,
+        "recommendable_without_features": false,
+        "limitation": "Interaction-only models have no item vector or evidence for an unseen item."
+      },
+      "gru_output_neighbors": [],
+      "validation_metrics": null
+    },
+    {
+      "config": "configs/session_knn.yaml",
+      "model": "session_knn",
+      "dataset": "synthetic_click_fixture",
+      "data_provenance": "synthetic",
+      "protocol": "leave_last_out",
+      "seed": 43,
+      "catalog_size": 12,
+      "metrics": {
+        "hr@10": 1.0,
+        "ndcg@10": 1.0,
+        "latency_ms": 0.03866463084705174,
+        "latency_samples": 30,
+        "queries": 30
+      },
+      "training_seconds": 0.00011479802196845412,
+      "memory_peak_rss_mb": 21.32421875,
+      "length_basis": "original_session_length",
+      "length_buckets": {
+        "3-5": {
+          "hr@10": 1.0,
+          "ndcg@10": 1.0,
+          "latency_ms": 0.03696376419005295,
+          "latency_samples": 30,
+          "queries": 30
+        }
+      },
+      "shuffle_comparison": {
+        "original": {
+          "hr@10": 1.0,
+          "ndcg@10": 1.0,
+          "latency_ms": 0.03680967492982745,
+          "latency_samples": 30,
+          "queries": 30
+        },
+        "shuffled": {
+          "hr@10": 1.0,
+          "ndcg@10": 1.0,
+          "latency_ms": 0.03783929472168287,
+          "latency_samples": 30,
+          "queries": 30
+        },
+        "mean_top_k_overlap": 1.0,
+        "queries": 30
+      },
+      "cold_start": {
+        "item_id": 12,
+        "known_from_training_interactions": false,
+        "recommendable_without_features": false,
+        "limitation": "Interaction-only models have no item vector or evidence for an unseen item."
+      },
+      "gru_output_neighbors": [],
+      "validation_metrics": null
+    },
+    {
+      "config": "configs/session_knn.yaml",
+      "model": "session_knn",
+      "dataset": "synthetic_click_fixture",
+      "data_provenance": "synthetic",
+      "protocol": "leave_last_out",
+      "seed": 44,
+      "catalog_size": 12,
+      "metrics": {
+        "hr@10": 1.0,
+        "ndcg@10": 1.0,
+        "latency_ms": 0.03735946568970879,
+        "latency_samples": 30,
+        "queries": 30
+      },
+      "training_seconds": 0.0001186199951916933,
+      "memory_peak_rss_mb": 21.32421875,
+      "length_basis": "original_session_length",
+      "length_buckets": {
+        "3-5": {
+          "hr@10": 1.0,
+          "ndcg@10": 1.0,
+          "latency_ms": 0.03813830359528462,
+          "latency_samples": 30,
+          "queries": 30
+        }
+      },
+      "shuffle_comparison": {
+        "original": {
+          "hr@10": 1.0,
+          "ndcg@10": 1.0,
+          "latency_ms": 0.03669123010089,
+          "latency_samples": 30,
+          "queries": 30
+        },
+        "shuffled": {
+          "hr@10": 1.0,
+          "ndcg@10": 1.0,
+          "latency_ms": 0.03722686669789255,
+          "latency_samples": 30,
+          "queries": 30
+        },
+        "mean_top_k_overlap": 1.0,
+        "queries": 30
+      },
+      "cold_start": {
+        "item_id": 12,
+        "known_from_training_interactions": false,
+        "recommendable_without_features": false,
+        "limitation": "Interaction-only models have no item vector or evidence for an unseen item."
+      },
+      "gru_output_neighbors": [],
+      "validation_metrics": null
+    }
+  ],
+  "summary": [
+    {
+      "model": "most_popular",
+      "protocol": "strict_time",
+      "dataset": "synthetic_click_fixture",
+      "data_provenance": "synthetic",
+      "seeds": [
+        42,
+        43,
+        44
+      ],
+      "hr@10_mean": 0.96,
+      "hr@10_std": 0.0,
+      "ndcg@10_mean": 0.6583644935578851,
+      "ndcg@10_std": 0.0,
+      "training_seconds_mean": 0.00010630100344618161,
+      "training_seconds_std": 2.6570562116116005e-05,
+      "latency_ms_mean": 0.007765135572602351,
+      "latency_ms_std": 0.0007327298488173709,
+      "shuffle_overlap_mean": 1.0,
+      "shuffle_overlap_std": 0.0,
+      "length_buckets": {
+        "3-5": {
+          "hr@10": {
+            "mean": 0.96,
+            "std": 0.0
+          },
+          "ndcg@10": {
+            "mean": 0.6583644935578851,
+            "std": 0.0
+          }
+        }
+      },
+      "cold_start_recommendable_count": 0
+    },
+    {
+      "model": "most_popular",
+      "protocol": "leave_last_out",
+      "dataset": "synthetic_click_fixture",
+      "data_provenance": "synthetic",
+      "seeds": [
+        42,
+        43,
+        44
+      ],
+      "hr@10_mean": 1.0,
+      "hr@10_std": 0.0,
+      "ndcg@10_mean": 0.6023069558576509,
+      "ndcg@10_std": 0.0,
+      "training_seconds_mean": 8.384832957138617e-05,
+      "training_seconds_std": 4.766637850000373e-06,
+      "latency_ms_mean": 0.007546792039647698,
+      "latency_ms_std": 0.00040487261557853863,
+      "shuffle_overlap_mean": 1.0,
+      "shuffle_overlap_std": 0.0,
+      "length_buckets": {
+        "3-5": {
+          "hr@10": {
+            "mean": 1.0,
+            "std": 0.0
+          },
+          "ndcg@10": {
+            "mean": 0.6023069558576509,
+            "std": 0.0
+          }
+        }
+      },
+      "cold_start_recommendable_count": 0
+    },
+    {
+      "model": "item_knn",
+      "protocol": "strict_time",
+      "dataset": "synthetic_click_fixture",
+      "data_provenance": "synthetic",
+      "seeds": [
+        42,
+        43,
+        44
+      ],
+      "hr@10_mean": 0.96,
+      "hr@10_std": 0.0,
+      "ndcg@10_mean": 0.8263232937313257,
+      "ndcg@10_std": 0.0,
+      "training_seconds_mean": 0.0003513480187393725,
+      "training_seconds_std": 6.363414213816813e-05,
+      "latency_ms_mean": 0.018544756652166445,
+      "latency_ms_std": 0.0005909658106045636,
+      "shuffle_overlap_mean": 1.0,
+      "shuffle_overlap_std": 0.0,
+      "length_buckets": {
+        "3-5": {
+          "hr@10": {
+            "mean": 0.96,
+            "std": 0.0
+          },
+          "ndcg@10": {
+            "mean": 0.8263232937313257,
+            "std": 0.0
+          }
+        }
+      },
+      "cold_start_recommendable_count": 0
+    },
+    {
+      "model": "item_knn",
+      "protocol": "leave_last_out",
+      "dataset": "synthetic_click_fixture",
+      "data_provenance": "synthetic",
+      "seeds": [
+        42,
+        43,
+        44
+      ],
+      "hr@10_mean": 1.0,
+      "hr@10_std": 0.0,
+      "ndcg@10_mean": 1.0,
+      "ndcg@10_std": 0.0,
+      "training_seconds_mean": 0.00031770697872464854,
+      "training_seconds_std": 1.0187875910141848e-05,
+      "latency_ms_mean": 0.019864834353534713,
+      "latency_ms_std": 0.0006002182620315683,
+      "shuffle_overlap_mean": 1.0,
+      "shuffle_overlap_std": 0.0,
+      "length_buckets": {
+        "3-5": {
+          "hr@10": {
+            "mean": 1.0,
+            "std": 0.0
+          },
+          "ndcg@10": {
+            "mean": 1.0,
+            "std": 0.0
+          }
+        }
+      },
+      "cold_start_recommendable_count": 0
+    },
+    {
+      "model": "session_knn",
+      "protocol": "strict_time",
+      "dataset": "synthetic_click_fixture",
+      "data_provenance": "synthetic",
+      "seeds": [
+        42,
+        43,
+        44
+      ],
+      "hr@10_mean": 0.96,
+      "hr@10_std": 0.0,
+      "ndcg@10_mean": 0.8706117233027508,
+      "ndcg@10_std": 0.0,
+      "training_seconds_mean": 0.0001409836889555057,
+      "training_seconds_std": 3.36480791958426e-05,
+      "latency_ms_mean": 0.034409392004211746,
+      "latency_ms_std": 0.000938126921199335,
+      "shuffle_overlap_mean": 1.0,
+      "shuffle_overlap_std": 0.0,
+      "length_buckets": {
+        "3-5": {
+          "hr@10": {
+            "mean": 0.96,
+            "std": 0.0
+          },
+          "ndcg@10": {
+            "mean": 0.8706117233027508,
+            "std": 0.0
+          }
+        }
+      },
+      "cold_start_recommendable_count": 0
+    },
+    {
+      "model": "session_knn",
+      "protocol": "leave_last_out",
+      "dataset": "synthetic_click_fixture",
+      "data_provenance": "synthetic",
+      "seeds": [
+        42,
+        43,
+        44
+      ],
+      "hr@10_mean": 1.0,
+      "hr@10_std": 0.0,
+      "ndcg@10_mean": 1.0,
+      "ndcg@10_std": 0.0,
+      "training_seconds_mean": 0.0001180353380429248,
+      "training_seconds_std": 2.9881966738937868e-06,
+      "latency_ms_mean": 0.03814309796628853,
+      "latency_ms_std": 0.0006909313221667189,
+      "shuffle_overlap_mean": 1.0,
+      "shuffle_overlap_std": 0.0,
+      "length_buckets": {
+        "3-5": {
+          "hr@10": {
+            "mean": 1.0,
+            "std": 0.0
+          },
+          "ndcg@10": {
+            "mean": 1.0,
+            "std": 0.0
+          }
+        }
+      },
+      "cold_start_recommendable_count": 0
+    }
+  ]
+}
