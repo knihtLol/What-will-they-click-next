@@ -4,6 +4,7 @@ from __future__ import annotations
 from collections.abc import Sequence
 import time
 from .base import Recommender, apply_session_input
+from src.training.examples import TrainingExampleIndex
 
 
 class NeuralSequenceRecommender(Recommender):
@@ -61,28 +62,37 @@ class NeuralSequenceRecommender(Recommender):
             )
         self._build_model(nn, embedding_strategy, cooccurrence_vectors)
         self.model.to(self.device)
-
-        examples = []
-        for sequence in sessions.values():
-            for index in range(1, len(sequence)):
-                prefix = apply_session_input(sequence[:index], session_input)
-                if len(prefix) > self.max_sequence_length:
-                    prefix = prefix[-self.max_sequence_length:]
-                examples.append((prefix, sequence[index]))
-        if not examples:
+        examples = TrainingExampleIndex(sessions)
+        if not len(examples):
             raise ValueError("At least one session with two items is required")
+        self.training_examples_per_epoch = len(examples)
+        self.training_examples_total = len(examples) * epochs
+        self.training_examples_seen = 0
+        self.training_batches = 0
+        self.completed_epochs = 0
+        self.training_index_bytes = examples.index_bytes
+        self.training_device = str(self.device)
+        self.gpu_used = self.device.type == "cuda"
+        self.peak_gpu_memory_allocated_mb = None
+        self.peak_gpu_memory_reserved_mb = None
+        if self.gpu_used:
+            torch.cuda.reset_peak_memory_stats(self.device)
         optimizer = torch.optim.Adam(self.model.parameters(), lr=learning_rate)
         criterion = nn.CrossEntropyLoss()
         deadline = time.monotonic() + max_gpu_hours * 3600
         self.budget_exhausted = False
-        for _ in range(epochs):
-            random.shuffle(examples)
+        for epoch in range(epochs):
+            order = examples.shuffled_order(seed, epoch)
             self.model.train()
+            epoch_completed = True
             for start in range(0, len(examples), batch_size):
                 if time.monotonic() >= deadline:
                     self.budget_exhausted = True
+                    epoch_completed = False
                     break
-                batch = examples[start:start + batch_size]
+                batch_indices = order[start:start + batch_size]
+                batch = [examples.get(index, session_input, self.max_sequence_length)
+                         for index in batch_indices]
                 lengths = torch.tensor([len(prefix) for prefix, _ in batch], device=self.device)
                 width = int(lengths.max())
                 inputs = torch.zeros((len(batch), width), dtype=torch.long, device=self.device)
@@ -94,11 +104,16 @@ class NeuralSequenceRecommender(Recommender):
                 loss = criterion(logits, targets)
                 loss.backward()
                 optimizer.step()
+                self.training_batches += 1
+                self.training_examples_seen += len(batch)
                 if self.device.type == "cuda":
                     torch.cuda.synchronize(self.device)
-                if time.monotonic() >= deadline:
+                if time.monotonic() >= deadline and start + len(batch_indices) < len(examples):
                     self.budget_exhausted = True
+                    epoch_completed = False
                     break
+            if epoch_completed:
+                self.completed_epochs = epoch + 1
             if self.budget_exhausted:
                 break
         self.model.eval()
@@ -106,6 +121,9 @@ class NeuralSequenceRecommender(Recommender):
         self.embedding_strategy = embedding_strategy
         self.session_input = session_input
         self._initialize_retriever(scoring_params or {}, seed)
+        if self.gpu_used:
+            self.peak_gpu_memory_allocated_mb = torch.cuda.max_memory_allocated(self.device) / (1024 ** 2)
+            self.peak_gpu_memory_reserved_mb = torch.cuda.max_memory_reserved(self.device) / (1024 ** 2)
         return self
 
     def _build_model(self, nn, embedding_strategy, cooccurrence_vectors):

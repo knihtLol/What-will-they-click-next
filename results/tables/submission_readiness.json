@@ -1,14 +1,16 @@
 {
-  "audited_at_utc": "2026-12-14T17:37:46.599304+00:00",
+  "audited_at_utc": "2026-12-14T19:46:35.782434+00:00",
   "runtime": {
     "python": "3.11.17",
     "cpu_count": 14,
     "memory_total_bytes": 15656198144,
     "nvidia_smi_available": false
   },
-  "raw_data_files": [],
+  "raw_data_files": [
+    "data/raw/events.csv"
+  ],
   "required_dataset_files_present": {
-    "retailrocket_events_csv": false,
+    "retailrocket_events_csv": true,
     "movielens_1m_ratings": false
   },
   "available_modules": {

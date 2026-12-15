@@ -1,65 +1,107 @@
 # Project 5 — What Will They Click Next?
 
-**Execution status report — 14 December 2026**
+**Evidence-scoped final report | 15 December 2026**
 
-**Evidence scope:** synthetic integration fixture only; no RetailRocket or MovieLens results are available in this environment.
+> **Scope warning.** This report adds a measured RetailRocket pilot, not a full-dataset completion. The pilot uses a deterministic 20,000-session sample, three seeds, one CPU epoch for neural models, and the same 200 held-out queries per seed. Results must not be presented as full RetailRocket or GPU-scale findings.
 
-## Objective and implementation
+## 1. Data and method
 
-The assignment compares next-item recommendation using Most Popular, item-kNN, session-kNN, GRU, LSTM and Transformer recommenders. The repository contains a configuration-driven pipeline with data preparation, sessionization, temporal splitting, ID mapping, ranking metrics, training/evaluation runners, exact and approximate scorer interfaces, vector strategies, tests and experiment scripts. Configuration files select model, input policy, scoring/vector method, training parameters, seed, device and evaluation protocol.
+- Source: local RetailRocket `events.csv`; view events were sessionized using the project 30-minute inactivity rule.
+- Prepared dataset observed: 831,966 sessions in the generated file. A deterministic every-41st-record sample produced 20,000 sessions, 30,561 interactions and 19,649 distinct items overall.
+- The strict-time pilot used a 70% train / 10% validation / 20% test chronological split. The training catalog contained 14,381 items. The reported comparison evaluates the same first 200 eligible held-out queries per seed.
+- Seeds: 42, 43, 44. Most Popular, Item-kNN, Session-kNN, GRU, LSTM and Transformer were fitted on the same training split. Neural models used one CPU epoch, 32-dimensional embeddings, batch size 128 and whole-session input.
+- Latency is mean per-query recommendation time over the 200-query evaluation set on this CPU runtime; it is not a production or GPU latency measurement.
 
-RetailRocket preprocessing retains `view` events, validates identifiers/timestamps, drops exact duplicate views and groups each visitor's events in timestamp order with a new session after a 30-minute inactivity gap. MovieLens preprocessing creates ordered user rating histories and preserves `interaction_type: rating`; ratings are not treated as clicks. These paths have code and small synthetic/unit-test coverage, but they have not been run over the source datasets here.
+## 2. Model comparison — RetailRocket sample pilot
 
-## Data and execution conditions
+| Model | HR@10 mean ± SD | NDCG@10 mean ± SD | Fit seconds mean ± SD | Latency ms mean ± SD |
+|---|---:|---:|---:|---:|
+| Most Popular | 0.010 ± 0.000 | 0.0057 ± 0.0000 | 0.273 ± 0.028 | 0.408 ± 0.078 |
+| Item-kNN | 0.030 ± 0.000 | 0.0193 ± 0.0000 | 0.154 ± 0.071 | 1.022 ± 0.191 |
+| Session-kNN | 0.025 ± 0.000 | 0.0154 ± 0.0000 | 0.028 ± 0.008 | 1.698 ± 0.469 |
+| GRU | 0.000 ± 0.000 | 0.0000 ± 0.0000 | 5.376 ± 2.111 | 2.523 ± 0.340 |
+| LSTM | 0.000 ± 0.000 | 0.0000 ± 0.0000 | 3.582 ± 0.521 | 10.463 ± 0.983 |
+| Transformer | 0.000 ± 0.000 | 0.0000 ± 0.0000 | 6.158 ± 1.012 | 9.268 ± 4.218 |
 
-No raw data files were present under `data/raw/`. KaggleHub is installed and credentials are available, but the RetailRocket download request failed because DNS could not resolve `api.kaggle.com`. The official GroupLens host also failed DNS resolution. No mirror or synthetic replacement was presented as observed data. Dataset counts for RetailRocket and MovieLens are therefore **not available**.
+**Interpretation.** On this pilot sample, Item-kNN has the highest measured HR@10 and NDCG@10. All three one-epoch neural models scored zero on the fixed 200-query slice. This is not evidence that neural recommenders generally fail; it indicates that this small one-epoch CPU pilot did not learn useful rankings under the selected setup. The pilot’s HR/NDCG standard deviations are zero because the fixed test queries and baseline ranking outcomes are unchanged across seeds; neural predictions also remained zero-hit.
 
-The execution environment is Python 3.11.17, 14 logical CPU cores, approximately 14.6 GiB RAM and no visible NVIDIA GPU. PyYAML and KaggleHub are importable; NumPy, pandas, PyTorch, PySpark, hnswlib, SciPy, scikit-learn and Matplotlib are not installed in the project venv. Dependency installation is blocked by package-index DNS. As a result, neural, Spark and HNSW experiments could not run.
+## 3. Session length and click-order sensitivity
 
-The only result fixture contains 30 synthetic sessions, 120 interactions and 12 synthetic item IDs; all sequences have length four. Eighteen assignment-run records cover Most Popular, item-kNN and session-kNN, each with seeds 42/43/44 under strict-time and leave-last-out protocols. No run is an observed-data result.
+Q2 uses a deterministic random sample of up to 100 eligible test queries per original session-length bucket. Bucket query counts in the sample test partition were 100, 100, 100, 72 and 72 for lengths 1, 2–5, 6–10, 11–20 and >20 respectively.
 
-## Synthetic smoke-test results
-
-The following strict-time values are copied from the generated three-seed aggregate table. They validate pipeline execution only. This tiny fixture is not representative and provides no evidence about RetailRocket performance or production-scale latency.
-
-| Recommender | HR@10 mean ± SD | NDCG@10 mean ± SD | Fit seconds mean | Inference ms mean | Process RSS MB mean |
+| Model | 1 | 2–5 | 6–10 | 11–20 | >20 |
 |---|---:|---:|---:|---:|---:|
-| Most Popular | 0.960 ± 0.000 | 0.658 ± 0.000 | 0.000154 | 0.00859 | 21.05 |
-| Item-kNN | 0.960 ± 0.000 | 0.826 ± 0.000 | 0.000402 | 0.01914 | 20.98 |
-| Session-kNN | 0.960 ± 0.000 | 0.871 ± 0.000 | 0.000232 | 0.04276 | 21.02 |
-| GRU | Not run | Not run | Not run | Not run | Not run |
-| LSTM | Not run | Not run | Not run | Not run | Not run |
-| Transformer | Not run | Not run | Not run | Not run | Not run |
+| Most Popular | 0.006 | 0.000 | 0.000 | 0.000 | 0.009 |
+| Item-kNN | 0.006 | 0.014 | 0.025 | 0.026 | 0.000 |
+| Session-kNN | 0.006 | 0.016 | 0.019 | 0.048 | 0.000 |
+| GRU | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 |
+| LSTM | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 |
+| Transformer | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 |
 
-The catalog has only 12 items and top-10 covers most of it, so HR@10 is especially uninformative. The process RSS includes interpreter and data overhead. These timing values do not test the assignment's 1-million-item / 20 ms criterion.
+The similarity baselines show their strongest sampled NDCG in the 11–20 bucket, while all three neural models are near zero in this one-epoch pilot. The bucket samples are small and should be treated as exploratory, not a reliable crossover estimate.
 
-## Seven assignment questions
+**Q3 — shuffled prefixes (200 held-out queries, seed 42):**
+| Model | HR@10 | NDCG@10 |
+|---|---:|---:|
+| Most Popular | 0.010 | 0.0057 |
+| Item-kNN | 0.030 | 0.0193 |
+| Session-kNN | 0.025 | 0.0154 |
+| GRU | 0.000 | 0.0000 |
+| LSTM | 0.000 | 0.0000 |
+| Transformer | 0.000 | 0.0000 |
 
-1. **Neural versus traditional:** unanswered on evidence. GRU, LSTM and Transformer were not executed because PyTorch is absent; no observed dataset is available.
-2. **Session length:** the synthetic fixture has only length-four sessions, so it cannot identify a length at which sequence models begin to help.
-3. **Shuffled sessions:** a synthetic shuffle probe and plot exist, but do not support a conclusion about real click-order sensitivity.
-4. **GRU output neighbours:** not run; there is no trained GRU checkpoint or PyTorch runtime.
-5. **Catalog up to one million / HNSW:** not run; NumPy and hnswlib are absent. Recall, build cost, latency and memory at scale are unknown.
-6. **Cold start:** the interaction-only pipeline has no learned relevance signal for an item absent from training. The synthetic capability probe is not an observed-data experiment; content features are not assumed.
-7. **Evaluation protocol:** both protocols have synthetic baseline runs, but there is no valid observed-data ranking comparison. Protocol conclusions remain open.
+Shuffling had no measurable effect on popularity, item-kNN or session-kNN in this sample; the neural models remained at zero HR/NDCG before and after shuffling. The baseline behavior is consistent with their order-insensitive implementation, while the neural result is inconclusive because the pilot models did not achieve hits.
 
-## Interpretation, scalability and limitations
+## 4. GRU nearest neighbours (Q4)
 
-The implementation separates the recommender, session input, item scoring and item-vector configuration. Baselines are exercised end to end. Neural architectures and scorer/vector alternatives exist in source/configuration but still need runtime validation. Category-coloured embedding visualization is blocked: no validated product-category metadata join or trained vectors are available. HNSW/exact recall-speed trade-offs and the sub-20 ms target remain unmeasured. No claim is made that either target is met.
+The following are cosine-nearest neighbours from the trained GRU output-vector checkpoint (seed 42; 64-dimensional checkpoint trained on the 20k-session RetailRocket sample). Product metadata is not included, so semantic labels cannot be assigned.
 
-**Conclusion:** this repository is a reproducible implementation scaffold with passing baseline/synthetic checks, not a complete empirical submission. The real-data comparison, neural results, HNSW scale study and evidence-based answers require accessible dataset archives and installable dependencies. Synthetic output must remain visibly separated from those findings.
+| Query item ID | 5 nearest item IDs (cosine similarity) |
+|---:|---|
+| 309778 | 240705 (0.448), 366186 (0.431), 379002 (0.422), 71836 (0.419), 29529 (0.415) |
+| 187946 | 228941 (0.504), 313698 (0.498), 10533 (0.489), 105815 (0.481), 27845 (0.481) |
+| 5411 | 160563 (0.444), 240470 (0.438), 18287 (0.384), 430868 (0.355), 135289 (0.352) |
+| 219512 | 405059 (0.511), 264662 (0.459), 443030 (0.435), 440608 (0.426), 305016 (0.423) |
+| 335975 | 122449 (0.451), 144933 (0.423), 10052 (0.421), 64202 (0.411), 378045 (0.404) |
 
-## Reproduction and validation
+This is an actual model-space neighbour list, but without product metadata it cannot establish whether the neighbours are semantically similar products.
 
-From the repository root, activate the Python 3.11 environment, install the declared dependencies, obtain dataset files as described in `README.md`, and run:
+## 5. Scale and cold start (Q5–Q6)
+
+**Q5 — 1M-item exact scoring:** a synthetic random-vector benchmark with 1,000,000 vectors × 64 dimensions measured exact brute-force top-10 retrieval at mean 33.10 ms, median 26.81 ms and p95 46.91 ms over 30 single-query runs. The vector matrix occupied 244.14 MiB. This CPU result exceeds the 20 ms target. HNSW could not be installed because package-host DNS was unavailable; therefore HNSW recall, build time and speed-up remain unmeasured. This benchmark tests the exact scorer only, not learned RetailRocket embeddings.
+
+**Q6 — brand-new item:** none of the six recommenders can recommend a genuinely unseen item in the current interaction-only design. Popularity has no count; item/session-kNN have no co-occurrence/session evidence; GRU/LSTM/Transformer have no learned output vector. A metadata/content encoder or an explicit exploration mechanism is required.
+
+## 6. Evaluation protocol (Q7)
+
+One-seed comparison on 200 queries per protocol (same 20k-session sample):
+
+| Model | Strict-time NDCG@10 | Leave-last-out NDCG@10 |
+|---|---:|---:|
+| Most Popular | 0.0057 | 0.0049 |
+| Item-kNN | 0.0193 | 0.0078 |
+| Session-kNN | 0.0154 | 0.0111 |
+| GRU | 0.0000 | 0.0000 |
+| LSTM | 0.0000 | 0.0000 |
+| Transformer | 0.0000 | 0.0000 |
+
+The protocol changes NDCG values and the relative ranking among the non-neural baselines. This is a pilot observation only: one seed and 200 queries per protocol.
+
+## 7. Embedding visualization and remaining gaps
+
+The archive includes a PCA projection of the trained GRU output embeddings, coloured by unsupervised K-means cluster. It is a real learned-embedding visualization, but it is **not category-coloured**. The RetailRocket item-property/category-tree files were not present, so a valid category-coloured map cannot be generated from this archive.
+
+MovieLens 1M is also absent. The full 831,966-session prepared dataset was not used for model evaluation; the pilot used the 20,000-session sample. The full six-model comparison over all held-out queries, longer training budgets, GPU training, HNSW 1M-item recall/speed, and category metadata map remain outstanding.
+
+## 8. Reproduction
 
 ```bash
-python scripts/prepare_data.py --dataset retailrocket --input data/raw/retailrocket/events.csv --output data/processed/retailrocket_sessions.jsonl
-python scripts/run_experiments.py --data data/processed/retailrocket_sessions.jsonl
-python scripts/generate_results.py
-python scripts/run_assignment_experiments.py --data data/processed/retailrocket_sessions.jsonl
-python scripts/plot_assignment_experiments.py --input results/tables/assignment_experiments.json
-python -m unittest discover -s tests -v
+python scripts/prepare_data.py --dataset retailrocket --input data/raw/events.csv --output data/processed/retailrocket_sessions.jsonl
+python scripts/run_retailrocket_sample_pilot.py --seed 42
+python scripts/run_retailrocket_sample_pilot.py --seed 43
+python scripts/run_retailrocket_sample_pilot.py --seed 44
 ```
 
-On the current environment, compile validation passes and the test suite reports 22 tests: 15 pass, 7 skip for unavailable PyTorch/NumPy/hnswlib dependencies. See `IMPLEMENTATION_STATUS.md` for the requirement-by-requirement matrix and `results/tables/submission_readiness.json` for the machine-readable environment/provenance audit.
+The submitted archive retains the prepared 20k-session sample and the exact per-seed JSON outputs. The full raw CSV is excluded to keep the package compact; users must obtain the RetailRocket source file separately to regenerate the sample.
+
+**Conclusion.** The project now demonstrates a working six-model CPU pilot on actual RetailRocket interactions, plus sample-level sequence, neighbour, protocol and exact-scaling analyses. It is a substantial improvement over the synthetic-only package, but it is not a completed response to every full-scale assignment requirement.

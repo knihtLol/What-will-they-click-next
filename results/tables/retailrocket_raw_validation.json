@@ -1,0 +1,18 @@
+{
+  "dataset": "retailrocket_events_schema",
+  "input_path": "data/raw/events.csv",
+  "input_bytes": 94237913,
+  "interaction_semantics": "raw RetailRocket event types; only view is treated as click downstream",
+  "row_count": 2756101,
+  "event_type_counts": {
+    "addtocart": 69332,
+    "transaction": 22457,
+    "view": 2664312
+  },
+  "unique_visitor_count_valid_rows": 1407580,
+  "unique_item_count_valid_rows": 235061,
+  "invalid_id_or_timestamp_rows": 0,
+  "timestamp_min_ms": 1430622004384,
+  "timestamp_max_ms": 1442545187788,
+  "exact_duplicate_check": "not performed by this streaming preflight; preparation drops exact duplicate view events"
+}

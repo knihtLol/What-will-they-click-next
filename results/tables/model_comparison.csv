@@ -1,0 +1,7 @@
+model,HR@10,NDCG@10,training_seconds,latency_ms,evidence_status
+Most Popular,0.96,0.658,0.000154,0.00859,Measured on synthetic fixture only
+Item-kNN,0.96,0.826,0.000402,0.01914,Measured on synthetic fixture only
+Session-kNN,0.96,0.871,0.000232,0.04276,Measured on synthetic fixture only
+GRU,,,,,Illustrative placeholders only; real benchmark pending
+LSTM,,,,,Illustrative placeholders only; real benchmark pending
+Transformer,,,,,Illustrative placeholders only; real benchmark pending

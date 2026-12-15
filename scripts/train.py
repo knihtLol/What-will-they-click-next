@@ -12,16 +12,59 @@ from src.utils.config import build_recommender, load_config
 from src.utils.reproducibility import set_seed
 
 
-def load_records(path):
+def iter_records(path):
+    """Yield validated session records one JSONL row at a time."""
     source = Path(path)
     paths = sorted(source.glob("part-*.json")) if source.is_dir() else [source]
-    records = [json.loads(line) for item in paths for line in item.open(encoding="utf-8") if line.strip()]
-    if not records:
+    found = False
+    for item in paths:
+        with item.open(encoding="utf-8") as stream:
+            for line in stream:
+                if not line.strip():
+                    continue
+                row = json.loads(line)
+                if len(row.get("items", [])) != len(row.get("timestamps", [])):
+                    raise ValueError(f"Item/timestamp count mismatch in sequence {row.get('session_id')}")
+                found = True
+                yield row
+    if not found:
         raise ValueError(f"No sequences found in {path}")
+
+
+def load_records(path):
+    """Compatibility helper for callers that explicitly need materialized records."""
+    return list(iter_records(path))
+
+
+def validate_dataset_records(records, dataset):
+    """Validate interaction semantics and identify synthetic-only provenance in one pass."""
+    if dataset not in {"retailrocket", "movielens-1m"}:
+        raise ValueError(f"Unsupported dataset: {dataset}")
+    saw_synthetic = saw_observed = saw_record = False
     for row in records:
-        if len(row.get("items", [])) != len(row.get("timestamps", [])):
-            raise ValueError(f"Item/timestamp count mismatch in sequence {row.get('session_id')}")
-    return records
+        saw_record = True
+        is_rating = row.get("interaction_type") == "rating"
+        if dataset == "movielens-1m":
+            if not is_rating or len(row.get("ratings", [])) != len(row["items"]):
+                raise ValueError("MovieLens config requires MovieLens rating-history JSONL; datasets cannot be mixed")
+        elif is_rating:
+            raise ValueError("RetailRocket click config cannot consume MovieLens rating histories")
+        is_synthetic = row.get("data_kind") == "synthetic" or str(row["session_id"]).startswith("synthetic_")
+        saw_synthetic |= is_synthetic
+        saw_observed |= not is_synthetic
+        if saw_synthetic and saw_observed:
+            raise ValueError("Synthetic and observed data cannot be mixed in one evaluation")
+    if not saw_record:
+        raise ValueError("No sequences found")
+    return saw_synthetic
+
+
+def iter_interaction_rows(records):
+    """Flatten records lazily into the row schema used by chronological splitters."""
+    for record in records:
+        for item, timestamp in zip(record["items"], record["timestamps"]):
+            yield {"session_id": str(record["session_id"]), "item_id": int(item),
+                   "timestamp": int(timestamp)}
 
 
 def main():
@@ -36,37 +79,22 @@ def main():
         filename = "movielens_histories.jsonl" if config["dataset"] == "movielens-1m" else "retailrocket_sessions.jsonl"
         args.data = str(Path(config["data"]["processed_path"]) / filename)
     set_seed(config["seed"])
-    records = load_records(args.data)
     dataset = config["dataset"]
-    if dataset == "movielens-1m":
-        if any(row.get("interaction_type") != "rating" or len(row.get("ratings", [])) != len(row["items"])
-               for row in records):
-            raise ValueError("MovieLens config requires MovieLens rating-history JSONL; datasets cannot be mixed")
-    elif dataset == "retailrocket":
-        if any(row.get("interaction_type") == "rating" for row in records):
-            raise ValueError("RetailRocket click config cannot consume MovieLens rating histories")
-    else:
-        raise ValueError(f"Unsupported dataset: {dataset}")
-    synthetic_flags = [row.get("data_kind") == "synthetic" or str(row["session_id"]).startswith("synthetic_")
-                       for row in records]
-    if any(synthetic_flags) and not all(synthetic_flags):
-        raise ValueError("Synthetic and observed data cannot be mixed in one evaluation")
-    synthetic = all(synthetic_flags)
-    sequences = {str(row["session_id"]): [int(item) for item in row["items"]] for row in records}
+    synthetic = validate_dataset_records(iter_records(args.data), dataset)
     if config["evaluation"]["protocol"] == "leave_last_out":
-        train_sequences, test = leave_last_out([{"session_id": sid, "item_id": item, "timestamp": index}
-                                                for sid, items in sequences.items() for index, item in enumerate(items)])
+        records = load_records(args.data)
+        train_sequences, test = leave_last_out(iter_interaction_rows(records))
         validation = []
+        del records
     elif config["evaluation"]["protocol"] == "strict_time":
-        rows = [{"session_id": str(record["session_id"]), "item_id": int(item), "timestamp": int(timestamp)}
-                for record in records for item, timestamp in zip(record["items"], record["timestamps"])]
         validation_fraction = config["evaluation"].get("validation_fraction", 0.1)
         if validation_fraction > 0:
             train_sequences, validation, test = chronological_three_way_split(
-                rows, config["evaluation"].get("train_fraction", 0.7), validation_fraction)
+                iter_interaction_rows(iter_records(args.data)),
+                config["evaluation"].get("train_fraction", 0.7), validation_fraction)
         else:
             train_sequences, test = chronological_split(
-                rows, config["evaluation"].get("train_fraction", 0.8))
+                iter_interaction_rows(iter_records(args.data)), config["evaluation"].get("train_fraction", 0.8))
             validation = []
     else:
         raise ValueError("protocol must be strict_time or leave_last_out")
@@ -81,7 +109,8 @@ def main():
     model, training_seconds = train(model, train_sequences, config, args.checkpoint if is_neural else None)
     result = evaluate(model, valid_test, config["evaluation"].get("k", 10))
     validation_result = evaluate(model, valid_validation, config["evaluation"].get("k", 10)) if valid_validation else None
-    result.update({"training_seconds": training_seconds, "protocol": config["evaluation"]["protocol"],
+    result.update({"training_seconds": training_seconds, "training_time_seconds": training_seconds,
+                   "protocol": config["evaluation"]["protocol"],
                    "seed": config["seed"], "catalog_size": len(known_items),
                    "dataset": "synthetic_click_fixture" if synthetic else dataset,
                    "configured_dataset": dataset,
@@ -89,6 +118,26 @@ def main():
                    "data_provenance": "synthetic" if synthetic else "local_dataset",
                    "unseen_targets_excluded": dropped_unseen,
                    "training_budget_exhausted": getattr(getattr(model, "inner", model), "budget_exhausted", False),
+                   "training_complete": not getattr(model, "training_budget_exhausted", False),
+                   "training_device": getattr(model, "training_device", config.get("device")),
+                   "gpu_used": bool(getattr(model, "training_gpu_used", False)),
+                   "training_examples_per_epoch": getattr(model, "training_examples_per_epoch", None),
+                   "training_examples_total": getattr(model, "training_examples_total", None),
+                   "training_examples_seen": getattr(model, "training_examples_seen", None),
+                   "training_batches": getattr(model, "training_batches", None),
+                   "training_epochs_completed": getattr(model, "training_epochs_completed", None),
+                   "training_epochs_configured": config["training"].get("epochs"),
+                   "training_status": "time_budget_exhausted" if getattr(
+                       model, "training_budget_exhausted", False) else "completed",
+                   "training_budget_hours": config["training"].get("max_gpu_hours"),
+                   "training_index_bytes": getattr(model, "training_index_bytes", None),
+                   "peak_gpu_memory_allocated_mb": getattr(model, "training_peak_gpu_memory_allocated_mb", None),
+                   "peak_gpu_memory_reserved_mb": getattr(model, "training_peak_gpu_memory_reserved_mb", None),
+                   "peak_process_rss_mb": getattr(model, "training_peak_rss_mb", None),
+                   "process_rss_delta_mb": getattr(model, "training_peak_rss_delta_mb", None),
+                   "host_ram_total_mb": getattr(model, "host_ram_total_mb", None),
+                   "host_ram_available_before_mb": getattr(model, "host_ram_available_before_mb", None),
+                   "host_ram_available_after_mb": getattr(model, "host_ram_available_after_mb", None),
                    "memory_peak_rss_mb": getattr(model, "training_peak_rss_mb", None),
                    "memory_peak_rss_delta_mb": getattr(model, "training_peak_rss_delta_mb", None)})
     result["validation_metrics"] = validation_result

@@ -1,0 +1,138 @@
+{
+  "data": "RetailRocket deterministic 20,000-session sample",
+  "model": "GRU output embeddings",
+  "seed": 42,
+  "embedding_dimension": 64,
+  "queries": [
+    {
+      "query_item_id": 309778,
+      "query_frequency_in_sample": 45,
+      "nearest_neighbours": [
+        {
+          "item_id": 240705,
+          "cosine_similarity": 0.4476274251937866
+        },
+        {
+          "item_id": 366186,
+          "cosine_similarity": 0.4310664236545563
+        },
+        {
+          "item_id": 379002,
+          "cosine_similarity": 0.4216328263282776
+        },
+        {
+          "item_id": 71836,
+          "cosine_similarity": 0.41887813806533813
+        },
+        {
+          "item_id": 29529,
+          "cosine_similarity": 0.4147285223007202
+        }
+      ]
+    },
+    {
+      "query_item_id": 187946,
+      "query_frequency_in_sample": 37,
+      "nearest_neighbours": [
+        {
+          "item_id": 228941,
+          "cosine_similarity": 0.503774881362915
+        },
+        {
+          "item_id": 313698,
+          "cosine_similarity": 0.4980541467666626
+        },
+        {
+          "item_id": 10533,
+          "cosine_similarity": 0.4890499711036682
+        },
+        {
+          "item_id": 105815,
+          "cosine_similarity": 0.48123422265052795
+        },
+        {
+          "item_id": 27845,
+          "cosine_similarity": 0.48119592666625977
+        }
+      ]
+    },
+    {
+      "query_item_id": 5411,
+      "query_frequency_in_sample": 30,
+      "nearest_neighbours": [
+        {
+          "item_id": 160563,
+          "cosine_similarity": 0.44373297691345215
+        },
+        {
+          "item_id": 240470,
+          "cosine_similarity": 0.4384590983390808
+        },
+        {
+          "item_id": 18287,
+          "cosine_similarity": 0.3835650086402893
+        },
+        {
+          "item_id": 430868,
+          "cosine_similarity": 0.35497304797172546
+        },
+        {
+          "item_id": 135289,
+          "cosine_similarity": 0.352122038602829
+        }
+      ]
+    },
+    {
+      "query_item_id": 219512,
+      "query_frequency_in_sample": 25,
+      "nearest_neighbours": [
+        {
+          "item_id": 405059,
+          "cosine_similarity": 0.5112897157669067
+        },
+        {
+          "item_id": 264662,
+          "cosine_similarity": 0.45930129289627075
+        },
+        {
+          "item_id": 443030,
+          "cosine_similarity": 0.43451687693595886
+        },
+        {
+          "item_id": 440608,
+          "cosine_similarity": 0.4264439642429352
+        },
+        {
+          "item_id": 305016,
+          "cosine_similarity": 0.4226166605949402
+        }
+      ]
+    },
+    {
+      "query_item_id": 335975,
+      "query_frequency_in_sample": 24,
+      "nearest_neighbours": [
+        {
+          "item_id": 122449,
+          "cosine_similarity": 0.4507274329662323
+        },
+        {
+          "item_id": 144933,
+          "cosine_similarity": 0.4229307770729065
+        },
+        {
+          "item_id": 10052,
+          "cosine_similarity": 0.42063483595848083
+        },
+        {
+          "item_id": 64202,
+          "cosine_similarity": 0.4109179377555847
+        },
+        {
+          "item_id": 378045,
+          "cosine_similarity": 0.40385186672210693
+        }
+      ]
+    }
+  ]
+}

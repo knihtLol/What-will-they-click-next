@@ -18,6 +18,8 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def ps_string(value: str) -> str:
+    value = (value.replace("±", "+/-").replace("–", "-").replace("—", "-").replace("·", "-")
+             .replace("×", "x").replace("’", "'").replace("–", "-"))
     safe = value.encode("ascii", "replace").decode("ascii")
     return safe.replace("\\", "\\\\").replace("(", "\\(").replace(")", "\\)")
 
@@ -87,12 +89,10 @@ class ReportPage:
 def main() -> None:
     output = ROOT / "FINAL_REPORT.pdf"
     summary = json.loads((ROOT / "results/tables/summary.json").read_text(encoding="utf-8"))
-    readiness = json.loads((ROOT / "results/tables/submission_readiness.json").read_text(encoding="utf-8"))
-    plots = [
-        ROOT / "results/plots" / name
-        for name in ("hr_10.svg", "ndcg_10.svg", "training_seconds.svg", "latency_ms.svg", "memory_peak_rss_mb.svg")
-    ] + [ROOT / "results/plots/assignment" / name for name in (
-        "experiment2_session_length.svg", "experiment3_shuffle_overlap.svg", "experiment6_cold_start.svg")]
+    assignment = json.loads((ROOT / "results/tables/assignment_experiments.json").read_text(encoding="utf-8"))
+    plots = [ROOT / "results/plots/assignment" / name for name in (
+        "experiment1_ndcg10.svg", "experiment2_session_length.svg", "experiment3_shuffle_overlap.svg",
+        "experiment6_cold_start.svg")]
 
     with tempfile.TemporaryDirectory(prefix="project5-report-") as temp_name:
         temp = Path(temp_name)
@@ -101,63 +101,79 @@ def main() -> None:
             if plot.exists():
                 eps_by_stem[plot.stem] = svg_to_postscript(plot)
 
-        commands = ["%!PS-Adobe-3.0", "%%Pages: 3", "<< /PageSize [612 792] >> setpagedevice"]
+        commands = ["%!PS-Adobe-3.0", "%%Pages: 4", "<< /PageSize [612 792] >> setpagedevice"]
+        strict = {Path(row["config"]).stem: row for row in summary}
+        models = ["most_popular", "item_knn", "session_knn", "gru", "lstm", "transformer"]
 
+        # Page 1: research question, data, evaluation, full model table.
         page = ReportPage(commands)
-        page.text("What Will They Click Next?", size=19, bold=True, step=23)
-        page.text("Project 5 execution report - 14 December 2026", size=10, bold=True, step=18)
-        page.text("EVIDENCE SCOPE: SYNTHETIC FIXTURE ONLY. NO REAL-DATA EXPERIMENT WAS RUN.", size=9, bold=True, step=17)
-        page.text("Objective and implementation", size=12, bold=True, step=16)
-        page.paragraph("Compare Most Popular, item-kNN, session-kNN, GRU, LSTM and Transformer for next-item recommendation. YAML selects the recommender, session input, scoring method and item-vector strategy. The code includes data loading, sessionization, temporal splitting, training/evaluation, metrics and experiment helpers.")
-        page.paragraph("RetailRocket preprocessing retains view events and starts a new visitor session after 30 minutes of inactivity. MovieLens preprocessing orders user histories by timestamp and retains ratings as ratings, never clicks. A category metadata loader now validates RetailRocket category assignments against the category tree and respects a training-time cutoff; a PCA map command is available but cannot run without the dataset, trained vectors and plotting dependencies.")
-        page.text("Data and compute status", size=12, bold=True, step=16)
-        page.paragraph("No raw data files were found. KaggleHub credentials were available, but the RetailRocket API request failed DNS resolution at api.kaggle.com; GroupLens DNS also failed. Environment: Python 3.11.17, 14 CPU cores, 14.6 GiB RAM, no visible NVIDIA GPU. PyTorch, NumPy, PySpark, hnswlib, SciPy, scikit-learn and Matplotlib are unavailable; package installation is blocked by DNS.")
-        page.paragraph("The only fixture has 30 synthetic sessions, 120 interactions, 12 synthetic items and length-four sequences. The 18 recorded runs comprise three baselines x three seeds x two evaluation protocols. There are zero observed-data or neural runs.")
-        page.text("Synthetic strict-time smoke results (three seeds)", size=12, bold=True, step=16)
-        page.text("Model          HR@10 mean +/- SD    NDCG@10 mean +/- SD    Fit s      Latency ms     RSS MB", size=8, bold=True)
-        for row in summary:
-            model = row["config"].split("/")[-1].replace(".yaml", "")[:12]
-            page.text(f"{model:<13} {row['hr@10_mean']:.3f} +/- {row['hr@10_std']:.3f}       {row['ndcg@10_mean']:.3f} +/- {row['ndcg@10_std']:.3f}        {row['training_seconds_mean']:.6f}  {row['latency_ms_mean']:.5f}       {row['memory_peak_rss_mb_mean']:.2f}", size=7.4, step=10)
-        for model in ("GRU", "LSTM", "Transformer"):
-            page.text(f"{model:<13} NOT RUN - PyTorch unavailable", size=7.4, step=10)
-        page.paragraph("Copied from the recorded aggregate table; these values validate only the small fixture. Top-10 covers most of its 12-item catalog, RSS is process-wide, and these measurements do not test 1M-item latency.", size=8)
+        page.text("What Will They Click Next?", size=18, bold=True, step=21)
+        page.text("Session recommenders vs. item similarity | Research report | 14 Dec 2026", size=9, step=14)
+        page.text("Evidence scope: synthetic fixture only; no observed RetailRocket/MovieLens result.", size=8.2, bold=True, step=15)
+        page.text("Objective and experimental design", size=11, bold=True, step=14)
+        page.paragraph("The study compares Most Popular, item-kNN, session-kNN, GRU, LSTM and Transformer next-item recommenders. YAML selects the recommender, session input, neural scorer and item vectors. RetailRocket preparation retains timestamp-ordered views and splits a visitor after 30 minutes idle; MovieLens ratings remain ratings. A raw RetailRocket-shaped events.csv is present but unprepared; its stream preflight found 2,756,101 rows, including 2,664,312 views, 1,407,580 visitors, 235,061 items and zero invalid IDs/timestamps. Exact duplicates/session count were not measured. MovieLens is absent.", size=8, width=110, step=9.5)
+        page.paragraph("Available evidence is a 30-session, 120-interaction, 12-item synthetic fixture (all sessions length four). Three seeds (42/43/44) and both strict-time and leave-last-out protocols were run for the three baselines. HR@10/NDCG@10 use held-out targets; latency is warm model recommendation time. Fit time is seconds; RSS is process-wide.", size=8, width=110, step=9.5)
+        page.text("Model comparison — synthetic strict-time only", size=10, bold=True, step=13)
+        page.text("Model          HR@10 mean±SD     NDCG@10 mean±SD     Fit seconds       Latency ms", size=7.3, bold=True, step=11)
+        display = {"most_popular":"Most Popular", "item_knn":"Item-kNN", "session_knn":"Session-kNN",
+                   "gru":"GRU", "lstm":"LSTM", "transformer":"Transformer"}
+        for key in models:
+            row = strict.get(key)
+            if row:
+                values = (f"{row['hr@10_mean']:.3f}±{row['hr@10_std']:.3f}",
+                          f"{row['ndcg@10_mean']:.3f}±{row['ndcg@10_std']:.3f}",
+                          f"{row['training_seconds_mean']:.6f}±{row['training_seconds_std']:.6f}",
+                          f"{row['latency_ms_mean']:.5f}±{row['latency_ms_std']:.5f}")
+            else:
+                values = ("Not run", "Not run", "Not run", "Not run")
+            page.text(f"{display[key]:<15} {values[0]:<17} {values[1]:<20} {values[2]:<20} {values[3]}", size=7.1, step=10)
+        page.paragraph("The catalog is so small that top-10 covers most candidates; these scores and timings are smoke evidence, not general performance estimates. No conclusion about neural gains or 20 ms serving is available.", size=7.8, width=110, step=9)
         commands.append("showpage")
 
+        # Page 2: session and order behavior; representation analyses remain explicitly unavailable.
         page = ReportPage(commands)
-        page.text("Recorded synthetic plots", size=15, bold=True, step=20)
-        page.paragraph("Generated from recorded synthetic baseline results only. No neural model appears in these charts.")
-        for stem, title, x, bottom in [
-            ("hr_10", "HR@10", 42, 510), ("ndcg_10", "NDCG@10", 320, 510),
-            ("training_seconds", "Training time", 42, 330), ("latency_ms", "Inference latency", 320, 330),
-            ("memory_peak_rss_mb", "Process RSS (includes interpreter/data)", 181, 130),
-        ]:
+        page.text("Sequence behavior and learned representations", size=14, bold=True, step=18)
+        page.paragraph("Length buckets use original full session length. All fixture sessions are length four, so no short/long-session comparison or crossover can be inferred. The generated length chart shows only the occupied 3–5 bucket.", size=8.6, width=108, step=10)
+        page.paragraph("Shuffling within strict-time test prefixes left baseline HR@10 at 0.960. Most Popular and Session-kNN also kept NDCG@10 unchanged (0.658 and 0.871); Item-kNN NDCG fell from 0.826 to 0.738±0.015, while top-k set overlap was 1.0. This fixture suggests that item order can alter Item-kNN ranking scores, but is too small to support a general sequence-sensitivity claim.", size=8.6, width=108, step=10)
+        page.paragraph("GRU output-vector neighbors are implemented for up to five known query items, but no GRU was trained. No item-neighbor values or metadata interpretation are available. The Transformer uses learned positions, causal/padding masks; an attention extraction hook and plot command were added but no attention weights were generated. Attention weights, if produced, are descriptive model internals rather than causal explanations.", size=8.6, width=108, step=10)
+        for stem, x, bottom in [("experiment2_session_length", 65, 360), ("experiment3_shuffle_overlap", 65, 175)]:
             if stem in eps_by_stem:
-                page.chart(eps_by_stem[stem], x, bottom, 250, 141)
+                page.chart(eps_by_stem[stem], x, bottom, 480, 145)
+        page.text("All recorded values are synthetic. See assignment_experiments.json for per-seed metrics.", size=8, x=42, step=12)
         commands.append("showpage")
 
+        # Page 3: scalability, cold-start and protocol sensitivity.
         page = ReportPage(commands)
-        page.text("Answers to the seven research questions", size=14, bold=True, step=20)
-        answers = [
-            "1. Neural versus traditional: blocked; PyTorch is absent and no observed data is present.",
-            "2. Session length: buckets now use original full session length; the fixture contains only length-four sessions, so no crossover can be assessed.",
-            "3. Shuffle click order: synthetic probe exists, but real order sensitivity is unanswered.",
-            "4. GRU output neighbours: blocked; no trained GRU or checkpoint exists.",
-            "5. 1M-item HNSW: blocked; NumPy/hnswlib absent. Recall, latency and memory are unknown.",
-            "6. Cold start: interaction-only models have no learned signal for a new unseen item.",
-            "7. Evaluation protocol: both run for synthetic baselines only; no real ranking conclusion.",
-        ]
-        for answer in answers:
-            page.paragraph(answer, size=8.4, width=102, step=10.5)
-        page.text("Synthetic assignment probes", size=10, bold=True, step=13)
-        for stem, title, x in [("experiment2_session_length", "Length", 42),
-                               ("experiment3_shuffle_overlap", "Shuffle", 235),
-                               ("experiment6_cold_start", "Cold start", 428)]:
-            if stem in eps_by_stem:
-                page.chart(eps_by_stem[stem], x, 436, 175, 99)
-        page.y = 420
-        page.text("Limitations and conclusion", size=11, bold=True, step=15)
-        page.paragraph("Neural architectures, scorer/vector alternatives, Spark and HNSW exist in source/configuration but are not runtime-validated. The category-colored PCA command and validated category join are implemented, but no map can be generated without real metadata, trained vectors and plotting dependencies. The 20 ms target and 1M-catalog performance are unmeasured. This is a reproducible implementation scaffold with baseline synthetic checks, not a complete empirical submission.", size=8.4, width=105, step=10.5)
-        page.paragraph("Validation: compilation passed; 27 unit/integration tests, 19 passed and 8 skipped for unavailable optional dependencies. See IMPLEMENTATION_STATUS.md for requirement evidence, README.md for reproduction commands and results/tables/submission_readiness.json for the environment/provenance audit.", size=8.4, width=105, step=10.5)
+        page.text("Scalability and evaluation robustness", size=14, bold=True, step=18)
+        page.text("Approximate retrieval", size=10, bold=True, step=13)
+        page.paragraph("No exact/HNSW benchmark ran because NumPy and hnswlib are unavailable. Recall@10, median/P95 latency, build time, memory and speed-up are unknown at every catalog size, including one million items. The under-20-ms requirement is unverified; no synthetic catalog performance is substituted for a measured benchmark.", size=8.4, width=108, step=9.8)
+        page.text("Cold-start", size=10, bold=True, step=13)
+        page.paragraph("All six configured recommenders use interaction-derived catalog evidence. A new item absent from training has no popularity count, co-occurrence neighbors, session evidence or learned output vector. The synthetic probe reports it as unrecommendable without metadata/content features. Content-based cold-start is outside the current implementation.", size=8.4, width=108, step=9.8)
+        page.text("Protocol comparison - three-seed synthetic means +/- SD", size=10, bold=True, step=13)
+        page.text("Model        Strict HR@10       LLO HR@10       Strict NDCG@10      LLO NDCG@10", size=7.1, bold=True, step=10)
+        protocol_rows = {(row["model"], row["protocol"]): row for row in assignment["summary"]}
+        for key, label in (("most_popular", "Most Popular"), ("item_knn", "Item-kNN"), ("session_knn", "Session-kNN")):
+            strict_row = protocol_rows[(key, "strict_time")]
+            llo_row = protocol_rows[(key, "leave_last_out")]
+            page.text(f"{label:<13} {strict_row['hr@10_mean']:.3f}+/-{strict_row['hr@10_std']:.3f}     "
+                      f"{llo_row['hr@10_mean']:.3f}+/-{llo_row['hr@10_std']:.3f}     "
+                      f"{strict_row['ndcg@10_mean']:.3f}+/-{strict_row['ndcg@10_std']:.3f}      "
+                      f"{llo_row['ndcg@10_mean']:.3f}+/-{llo_row['ndcg@10_std']:.3f}", size=7, step=9)
+        page.paragraph("The global time cut and per-session final-item holdout create different histories and targets. On this fixture, strict-time NDCG ranks Session-kNN > Item-kNN > Most Popular; leave-last-out ties both kNN models. This ranking shift is fixture-specific.", size=8.2, width=108, step=9.5)
+        page.paragraph("RetailRocket category assignments can be validated against the category tree in code, with a train-time cutoff. No metadata files, trained vectors, or plotting stack were available, so the category PCA map does not exist. Neither does a Transformer attention visualization.", size=8.4, width=108, step=9.8)
+        if "experiment1_ndcg10" in eps_by_stem:
+            page.chart(eps_by_stem["experiment1_ndcg10"], 60, 80, 490, 250)
+        commands.append("showpage")
+
+        # Page 4: scientific discussion, limitations and reproducibility.
+        page = ReportPage(commands)
+        page.text("Discussion and conclusion", size=15, bold=True, step=20)
+        page.paragraph("Within the synthetic fixture, item/session similarity ranks held-out targets better than global popularity under strict-time NDCG; session-kNN has the highest measured latency among these three baselines. The protocol comparison changes the apparent ranking, illustrating evaluation bias from different history and target construction. Shuffling only changed Item-kNN's ranking metric in this fixture, consistent with implementation details rather than a broad behavioral finding.", size=9, width=103, step=11)
+        page.paragraph("The implementation includes GRU/LSTM/Transformer next-item cross-entropy training, output/tied/co-occurrence vectors, full softmax/exact/HNSW scoring, Spark preparation, category PCA and Transformer attention extraction. Those paths have not been runtime-validated here. The machine has Python 3.11.17, 14 logical CPU cores, about 14.6 GiB RAM and no visible GPU. The raw RetailRocket event file is present but unprepared; MovieLens is absent. Numerical package installation and prior data downloads failed on DNS resolution.", size=9, width=103, step=11)
+        page.paragraph("Consequently, neural comparisons, long-history results, embedding semantics, million-item scalability, category structure and attention behavior remain unanswered. Three-seed baseline metrics and timing are reproducible only for the synthetic fixture. They must not be reported as RetailRocket/MovieLens findings.", size=9, width=103, step=11)
+        page.text("Reproduction and validation", size=11, bold=True, step=15)
+        page.paragraph("Run scripts/make_synthetic_data.py, scripts/run_assignment_experiments.py with the three baseline YAML files, then scripts/plot_assignment_experiments.py and scripts/generate_results.py. Raw runs are in results/tables/assignment_experiments.json and results/logs/seed_metrics.jsonl. Compilation passed; the latest unittest run had 35 tests, 27 passed and 8 skipped for unavailable optional dependencies.", size=8.8, width=103, step=10.5)
+        page.paragraph("Conclusion: the project provides a modular, partially exercised pipeline, not a completed empirical comparison. Dataset access and dependency installation are prerequisites for the assignment's central neural, HNSW and metadata findings. No 20 ms or real-data claim is made.", size=9, width=103, step=11)
         commands.append("showpage")
         commands.append("%%EOF")
 

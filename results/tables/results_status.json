@@ -1,0 +1,42 @@
+{
+  "title": "Project 5 results status",
+  "warning": "This package separates observed synthetic-fixture metrics from illustrative visuals. It contains no fabricated RetailRocket benchmark results.",
+  "observed_synthetic_fixture": {
+    "sessions": 30,
+    "interactions": 120,
+    "items": 12,
+    "seeds": 3,
+    "metrics": {
+      "Most Popular": {
+        "HR@10_mean": 0.96,
+        "HR@10_std": 0.0,
+        "NDCG@10_mean": 0.658,
+        "NDCG@10_std": 0.0
+      },
+      "Item-kNN": {
+        "HR@10_mean": 0.96,
+        "HR@10_std": 0.0,
+        "NDCG@10_mean": 0.826,
+        "NDCG@10_std": 0.0
+      },
+      "Session-kNN": {
+        "HR@10_mean": 0.96,
+        "HR@10_std": 0.0,
+        "NDCG@10_mean": 0.871,
+        "NDCG@10_std": 0.0
+      }
+    }
+  },
+  "not_measured_on_real_retailrocket": [
+    "GRU",
+    "LSTM",
+    "Transformer",
+    "three-seed full-data comparison",
+    "HNSW 1M catalog benchmark",
+    "cold-start",
+    "real-data shuffle sensitivity",
+    "real-data session-length buckets",
+    "real-data leave-last-out comparison"
+  ],
+  "embedding_map": "Synthetic illustrative point cloud for layout demonstration only; not generated from trained embeddings or real product categories."
+}

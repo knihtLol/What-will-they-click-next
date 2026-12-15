@@ -1,0 +1,85 @@
+{
+  "scope": "pilot only",
+  "dataset": "RetailRocket",
+  "sample_sessions": 20000,
+  "sample_interactions": 30561,
+  "training_catalog_items": 14381,
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "test_queries_per_seed": 200,
+  "protocol": "strict_time",
+  "epochs_neural": 1,
+  "embedding_dim": 32,
+  "device": "CPU",
+  "results": [
+    {
+      "model": "most_popular",
+      "hr@10_mean": 0.01,
+      "hr@10_std": 0.0,
+      "ndcg@10_mean": 0.005654648767857287,
+      "ndcg@10_std": 0.0,
+      "training_seconds_mean": 0.27257732399993984,
+      "training_seconds_std": 0.028424998947181635,
+      "latency_ms_mean": 0.40801084334361803,
+      "latency_ms_std": 0.07815672847897077
+    },
+    {
+      "model": "item_knn",
+      "hr@10_mean": 0.03,
+      "hr@10_std": 0.0,
+      "ndcg@10_mean": 0.019255579470696664,
+      "ndcg@10_std": 0.0,
+      "training_seconds_mean": 0.15368475533341552,
+      "training_seconds_std": 0.07108058341896192,
+      "latency_ms_mean": 1.0222288899740306,
+      "latency_ms_std": 0.19098003313032444
+    },
+    {
+      "model": "session_knn",
+      "hr@10_mean": 0.025,
+      "hr@10_std": 0.0,
+      "ndcg@10_mean": 0.015386621919643219,
+      "ndcg@10_std": 0.0,
+      "training_seconds_mean": 0.02848260600027667,
+      "training_seconds_std": 0.007926004806631127,
+      "latency_ms_mean": 1.6979196733382196,
+      "latency_ms_std": 0.4694029046334042
+    },
+    {
+      "model": "gru",
+      "hr@10_mean": 0.0,
+      "hr@10_std": 0.0,
+      "ndcg@10_mean": 0.0,
+      "ndcg@10_std": 0.0,
+      "training_seconds_mean": 5.375628417999906,
+      "training_seconds_std": 2.111363796666637,
+      "latency_ms_mean": 2.522608965014115,
+      "latency_ms_std": 0.3404069192983184
+    },
+    {
+      "model": "lstm",
+      "hr@10_mean": 0.0,
+      "hr@10_std": 0.0,
+      "ndcg@10_mean": 0.0,
+      "ndcg@10_std": 0.0,
+      "training_seconds_mean": 3.581968912333347,
+      "training_seconds_std": 0.5206635194457842,
+      "latency_ms_mean": 10.463145456671251,
+      "latency_ms_std": 0.9826263630764679
+    },
+    {
+      "model": "transformer",
+      "hr@10_mean": 0.0,
+      "hr@10_std": 0.0,
+      "ndcg@10_mean": 0.0,
+      "ndcg@10_std": 0.0,
+      "training_seconds_mean": 6.1579210483332645,
+      "training_seconds_std": 1.011727479768198,
+      "latency_ms_mean": 9.268262766693928,
+      "latency_ms_std": 4.217633758420328
+    }
+  ]
+}

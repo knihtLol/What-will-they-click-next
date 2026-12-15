@@ -29,7 +29,10 @@ def chronological_split(sessions: Iterable[Mapping[str, object]], train_fraction
         all_rows.append(row)
     if len(all_rows) < 2:
         raise ValueError("At least two interactions are required for chronological splitting")
-    ordered = sorted(all_rows, key=lambda row: (int(row["timestamp"]), str(row["session_id"])))
+    # Sort the owned materialization in place; a second pointer list for
+    # ``sorted(all_rows)`` is unnecessary for this split.
+    all_rows.sort(key=lambda row: (int(row["timestamp"]), str(row["session_id"])))
+    ordered = all_rows
     cut_index = min(len(ordered) - 1, max(1, int(len(ordered) * train_fraction)))
     cutoff = int(ordered[cut_index]["timestamp"])
     train = {}

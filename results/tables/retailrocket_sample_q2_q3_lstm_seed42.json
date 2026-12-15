@@ -1,0 +1,73 @@
+{
+  "sample_sessions": 20000,
+  "split": "strict_time",
+  "seed": 42,
+  "bucket_query_counts": {
+    "1": 100,
+    "2-5": 100,
+    "6-10": 100,
+    "11-20": 72,
+    ">20": 72
+  },
+  "results": [
+    {
+      "model": "lstm",
+      "analysis": "session_length_bucket",
+      "bucket": "1",
+      "hr@10": 0.0,
+      "ndcg@10": 0.0,
+      "latency_ms": 0.0012985600460524438,
+      "latency_samples": 100,
+      "queries": 100
+    },
+    {
+      "model": "lstm",
+      "analysis": "session_length_bucket",
+      "bucket": "2-5",
+      "hr@10": 0.0,
+      "ndcg@10": 0.0,
+      "latency_ms": 18.887230320015078,
+      "latency_samples": 100,
+      "queries": 100
+    },
+    {
+      "model": "lstm",
+      "analysis": "session_length_bucket",
+      "bucket": "6-10",
+      "hr@10": 0.0,
+      "ndcg@10": 0.0,
+      "latency_ms": 43.018987070008734,
+      "latency_samples": 100,
+      "queries": 100
+    },
+    {
+      "model": "lstm",
+      "analysis": "session_length_bucket",
+      "bucket": "11-20",
+      "hr@10": 0.0,
+      "ndcg@10": 0.0,
+      "latency_ms": 57.240028999975344,
+      "latency_samples": 72,
+      "queries": 72
+    },
+    {
+      "model": "lstm",
+      "analysis": "session_length_bucket",
+      "bucket": ">20",
+      "hr@10": 0.0,
+      "ndcg@10": 0.0,
+      "latency_ms": 29.196414791625912,
+      "latency_samples": 72,
+      "queries": 72
+    },
+    {
+      "model": "lstm",
+      "analysis": "shuffled_prefix",
+      "queries": 200,
+      "hr@10": 0.0,
+      "ndcg@10": 0.0,
+      "latency_ms": 12.05992375500955,
+      "latency_samples": 200
+    }
+  ]
+}

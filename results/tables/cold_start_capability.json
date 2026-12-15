@@ -1,0 +1,42 @@
+{
+  "analysis": "code-path capability analysis",
+  "all_models_interaction_only": true,
+  "results": [
+    {
+      "model": "Most Popular",
+      "can_recommend_brand_new_item": false,
+      "reason": "No training count for unseen item ID",
+      "required_extension": "content/metadata encoder or explicit exploration path"
+    },
+    {
+      "model": "Item-kNN",
+      "can_recommend_brand_new_item": false,
+      "reason": "No item-item co-occurrence or similarity evidence",
+      "required_extension": "content/metadata encoder or explicit exploration path"
+    },
+    {
+      "model": "Session-kNN",
+      "can_recommend_brand_new_item": false,
+      "reason": "No session-neighbour evidence for unseen item",
+      "required_extension": "content/metadata encoder or explicit exploration path"
+    },
+    {
+      "model": "GRU",
+      "can_recommend_brand_new_item": false,
+      "reason": "No learned output vector for unseen item",
+      "required_extension": "content/metadata encoder or explicit exploration path"
+    },
+    {
+      "model": "LSTM",
+      "can_recommend_brand_new_item": false,
+      "reason": "No learned output vector for unseen item",
+      "required_extension": "content/metadata encoder or explicit exploration path"
+    },
+    {
+      "model": "Transformer",
+      "can_recommend_brand_new_item": false,
+      "reason": "No learned output vector for unseen item",
+      "required_extension": "content/metadata encoder or explicit exploration path"
+    }
+  ]
+}

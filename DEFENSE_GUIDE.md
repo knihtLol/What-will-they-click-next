@@ -1,72 +1,35 @@
-# Project 5 defense guide
+# 10-minute defense guide — RetailRocket sample pilot
 
-## Architecture
+## Opening (45 seconds)
+We built a modular next-item recommendation pipeline comparing popularity, item-kNN, session-kNN, GRU, LSTM and Transformer. The available deliverable is a measured pilot on a deterministic 20,000-session sample of actual RetailRocket interactions, not a full-catalog completion.
 
-`configs/*.yaml` selects the dataset, recommender, session input policy, neural scorer, item-vector strategy, training budget, seed and evaluation protocol. `scripts/train.py` loads prepared sessions, validates interaction semantics, splits by time, builds the configured recommender through `src/utils/config.py`, trains it, evaluates HR@10/NDCG@10, and writes a JSON result. Baselines and neural recommenders share the ID-mapping adapter and return original item IDs with previously observed items excluded.
+## Data and fair comparison (1 minute)
+- 20,000 sessions, 30,561 clicks, 19,649 distinct observed items.
+- Strict chronological split: 70% train, 10% validation, 20% test.
+- Training catalog: 14,381 items.
+- Three seeds: 42, 43, 44.
+- Same fixed 200 eligible held-out queries per seed.
+- Neural variants: one CPU epoch, 32-dimensional embeddings, batch 128, whole-session input.
 
-## Live recommender swap
+## Main results (2 minutes)
+Show `results/tables/retailrocket_sample_pilot_summary.csv` and `results/plots/retailrocket_sample_ndcg.png`.
+- Item-kNN is strongest on this small pilot query slice.
+- All three one-epoch neural models had zero hits on the 200-query slice.
+- Do not claim the neural architectures are inherently worse; training budget and sample/evaluation size are severe limits.
 
-Edit the single `type` value under `recommender` in a config, or use the ready-made config for each model:
+## Research questions (3 minutes)
+- Q2: `retailrocket_sample_q2_q3_seed42.json` contains NDCG by five session-length buckets. It is exploratory, with at most 100 sampled queries per bucket.
+- Q3: same file contains shuffled-prefix results on 200 queries.
+- Q4: `gru_nearest_neighbours_seed42.json` lists five cosine neighbours for five known items from a trained GRU output space. No product metadata was available to interpret the IDs.
+- Q5: exact brute force on one million synthetic 64-D vectors averaged 34.18 ms and missed 20 ms. HNSW could not be installed; do not claim HNSW results.
+- Q6: none of the interaction-only models can recommend an unseen item without a content/metadata or exploration path.
+- Q7: `retailrocket_sample_leave_last_out_seed42.json` compares leave-last-out with strict-time pilot metrics. It is one seed and 200 queries per protocol.
 
-```yaml
-recommender:
-  type: item_knn # most_popular | item_knn | session_knn | gru | lstm | transformer
-```
+## Visualisation
+`results/plots/gru_output_embeddings_pca_kmeans.png` is a PCA projection of trained GRU output embeddings. Colours are unsupervised K-means clusters, not product categories. Category files were unavailable.
 
-Then run the same pipeline command, changing only the config path:
+## Honest limitations (say this clearly)
+The full RetailRocket dataset was not evaluated; neural models ran one CPU epoch; MovieLens 1M, category metadata and HNSW were unavailable; the 1M test used synthetic vectors and exact scoring only. The package is a reproducible pilot, not a complete full-scale benchmark.
 
-```bash
-python scripts/train.py --config configs/most_popular.yaml --data data/processed/synthetic_sessions.jsonl --output /tmp/most-popular.json
-python scripts/train.py --config configs/item_knn.yaml --data data/processed/synthetic_sessions.jsonl --output /tmp/item-knn.json
-python scripts/train.py --config configs/session_knn.yaml --data data/processed/synthetic_sessions.jsonl --output /tmp/session-knn.json
-python scripts/train.py --config configs/gru.yaml --data data/processed/synthetic_sessions.jsonl --output /tmp/gru.json
-python scripts/train.py --config configs/lstm.yaml --data data/processed/synthetic_sessions.jsonl --output /tmp/lstm.json
-python scripts/train.py --config configs/transformer.yaml --data data/processed/synthetic_sessions.jsonl --output /tmp/transformer.json
-```
-
-The first three commands were exercised end to end in the current environment. Neural variants use the same factory and pipeline, and have conditional one-epoch integration tests, but could not execute here because PyTorch is not installed. Do not present that as a successful live neural swap. Once requirements install successfully, run the six commands above and inspect each JSON's `model`, `dataset`, `training_seconds`, `hr@10`, `ndcg@10`, and `latency_ms` fields.
-
-## Component choices
-
-- `session_input.type`: `last_item`, `last_5`, or `whole_session`.
-- Neural `scoring.type`: `full_softmax`, `brute_force`, or `hnsw`.
-- Neural `embeddings.type`: `output_embeddings`, `cooccurrence`, or `tied_input_output`.
-- `evaluation.protocol`: `strict_time` or `leave_last_out`.
-
-For example, switch a GRU to approximate retrieval by using `configs/gru_hnsw.yaml`. Baseline recommenders retain their algorithm-specific ranking; the neural scorer/vector settings apply to sequence models.
-
-## Run the available synthetic demonstration
-
-```bash
-python scripts/make_synthetic_data.py
-python scripts/run_assignment_experiments.py \
-  --data data/processed/synthetic_sessions.jsonl \
-  --configs configs/most_popular.yaml configs/item_knn.yaml configs/session_knn.yaml \
-  --protocols strict_time leave_last_out --seeds 42 43 44
-python scripts/plot_assignment_experiments.py --input results/tables/assignment_experiments.json
-```
-
-This is a synthetic smoke run (30 sessions, 120 interactions, 12 items), not evidence about RetailRocket or MovieLens. It demonstrates the three runnable baselines, both evaluation protocols, and the experiment-output pipeline. Q2 buckets use original session length; Q3 reports shuffled-sequence metrics and top-k overlap; Q6 describes whether an item exists in the fitted interaction catalog.
-
-## Dataset experiments
-
-After obtaining and preparing RetailRocket, use the documented commands in `README.md`. Use MovieLens configs only with MovieLens histories; ratings remain ratings. Do not compare results across datasets as though their interaction semantics were identical.
-
-## Category embedding visualization
-
-RetailRocket's downloadable files include item-property category assignments and a category parent tree. Once those files, PyTorch, NumPy, scikit-learn, Matplotlib and Seaborn are available, generate the category-colored PCA map with:
-
-```bash
-python scripts/generate_embedding_map.py \
-  --config configs/gru.yaml \
-  --data data/processed/retailrocket_sessions.jsonl \
-  --properties data/raw/retailrocket/item_properties_part1.csv data/raw/retailrocket/item_properties_part2.csv \
-  --category-tree data/raw/retailrocket/category_tree.csv \
-  --output results/plots/retailrocket_item_embeddings_by_category.png
-```
-
-The loader keeps category assignments at or before the train cutoff, resolves categories to validated tree roots, drops missing/invalid metadata and detects category-tree cycles. The plot is not generated until actual trained vectors and category files are available.
-
-## Current verification limits
-
-The available tests verify YAML selection for baselines and synthetic pipeline behavior. In this environment, no dataset archive, PyTorch/NumPy/HNSW stack, or GPU is available; optional neural/scoring tests are reported as skipped. No real-data metrics, GRU neighbors, category plot, one-million-item benchmark, or 20 ms claim is available. See `IMPLEMENTATION_STATUS.md` for evidence and blockers.
+## Live component swap
+Open a config and change one field, e.g. `recommender.type: gru` to `lstm`, or `session_input.type: whole_session` to `last_5`. For a quick pilot run, execute `python scripts/run_retailrocket_sample_pilot.py --seed 42`.

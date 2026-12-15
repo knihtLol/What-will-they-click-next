@@ -1,9 +1,13 @@
 """Small deterministic tests; no external datasets are needed."""
 import unittest
+import tempfile
+from pathlib import Path
+import yaml
 from src.data.sessionization import sessionize_events
 from src.data.splitting import chronological_split
 from src.data.splitting import chronological_three_way_split
 from src.evaluation.metrics import hit_rate_at_k, ndcg_at_k
+from src.evaluation.latency import benchmark
 from src.recommenders.base import apply_session_input
 from src.recommenders.item_knn import ItemKNN
 from src.recommenders.most_popular import MostPopular
@@ -14,6 +18,11 @@ from src.utils.item_ids import ItemIdEncoder
 
 
 class PipelineTests(unittest.TestCase):
+    def test_latency_benchmark_reports_percentiles(self):
+        result = benchmark(lambda: None, warmups=0, repeats=5)
+        self.assertEqual(result["samples"], 5)
+        self.assertGreaterEqual(result["p95_ms"], result["p50_ms"])
+
     def test_session_gap_boundary(self):
         rows = sessionize_events([
             {"visitor_id": "u", "item_id": 1, "timestamp": 1_700_000_000_000},
@@ -102,6 +111,20 @@ class PipelineTests(unittest.TestCase):
         neural_config = load_config("configs/gru.yaml")
         neural_config["embeddings"]["dimension"] = 12
         self.assertEqual(build_recommender(neural_config).inner.embedding_dim, 12)
+
+    def test_four_pipeline_components_are_selectable_in_yaml(self):
+        config = load_config("configs/gru.yaml")
+        config["session_input"]["type"] = "last_5"
+        config["scoring"]["type"] = "hnsw"
+        config["embeddings"]["type"] = "tied_input_output"
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "swap.yaml"
+            path.write_text(yaml.safe_dump(config), encoding="utf-8")
+            loaded = load_config(path)
+        self.assertEqual(loaded["recommender"]["type"], "gru")
+        self.assertEqual(loaded["session_input"]["type"], "last_5")
+        self.assertEqual(loaded["scoring"]["type"], "hnsw")
+        self.assertEqual(loaded["embeddings"]["type"], "tied_input_output")
 
     def test_exact_scoring_order(self):
         try:

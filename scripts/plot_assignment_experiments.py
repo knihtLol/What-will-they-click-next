@@ -8,7 +8,10 @@ from scripts.generate_results import write_svg_chart
 
 
 def as_chart_rows(summaries, mean_key, std_key):
-    return [{"config": f"{row['model']} · {row['protocol']}",
+    model_labels = {"most_popular": "Popular", "item_knn": "Item-kNN", "session_knn": "Session-kNN",
+                    "gru": "GRU", "lstm": "LSTM", "transformer": "Transformer"}
+    protocol_labels = {"strict_time": "Strict", "leave_last_out": "LLO"}
+    return [{"config": f"{model_labels.get(row['model'], row['model'])} · {protocol_labels.get(row['protocol'], row['protocol'])}",
              "value_mean": row.get(mean_key), "value_std": row.get(std_key, 0.0)} for row in summaries]
 
 
@@ -27,7 +30,8 @@ def main():
                            ("ndcg@10", "experiment1_ndcg10.svg")):
         write_svg_chart(as_chart_rows(summaries, metric + "_mean", metric + "_std"),
                         "value", args.output_dir / output, dataset, metric)
-    shuffle_rows = [{"config": f"{row['model']} · {row['protocol']}",
+    label = lambda row: f"{ {'most_popular':'Popular','item_knn':'Item-kNN','session_knn':'Session-kNN'}.get(row['model'], row['model']) } · { {'strict_time':'Strict','leave_last_out':'LLO'}.get(row['protocol'], row['protocol']) }"
+    shuffle_rows = [{"config": label(row),
                      "value_mean": row["shuffle_overlap_mean"], "value_std": row["shuffle_overlap_std"]}
                     for row in summaries]
     write_svg_chart(shuffle_rows, "value", args.output_dir / "experiment3_shuffle_overlap.svg", dataset,
@@ -35,12 +39,12 @@ def main():
     length_rows = []
     for row in summaries:
         for bucket, metrics in row["length_buckets"].items():
-            length_rows.append({"config": f"{row['model']} · {row['protocol']} · {bucket}",
+            length_rows.append({"config": f"{label(row)} · {bucket}",
                                 "value_mean": metrics["hr@10"]["mean"],
                                 "value_std": metrics["hr@10"]["std"]})
     write_svg_chart(length_rows, "value", args.output_dir / "experiment2_session_length.svg", dataset,
-                    "HR@10 by session-prefix length")
-    cold_rows = [{"config": f"{row['model']} · {row['protocol']}",
+                    "HR@10 by original full session length")
+    cold_rows = [{"config": label(row),
                   "value_mean": row["cold_start_recommendable_count"], "value_std": 0.0}
                  for row in summaries]
     write_svg_chart(cold_rows, "value", args.output_dir / "experiment6_cold_start.svg", dataset,

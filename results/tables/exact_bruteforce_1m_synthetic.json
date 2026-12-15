@@ -1,0 +1,15 @@
+{
+  "catalog_size": 1000000,
+  "dimension": 64,
+  "catalog_type": "synthetic_random_vectors",
+  "scorer": "exact_brute_force",
+  "query_count": 30,
+  "k": 10,
+  "mean_latency_ms": 33.09527273337759,
+  "median_latency_ms": 26.812750999852142,
+  "p95_latency_ms": 46.90688300001966,
+  "min_latency_ms": 25.301704999947106,
+  "max_latency_ms": 50.891122999928484,
+  "vector_matrix_mb": 244.140625,
+  "max_rss_mb": 352.73046875
+}

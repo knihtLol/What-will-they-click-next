@@ -50,7 +50,9 @@ def main():
                                     for a, b in zip(exact_ids, approximate_ids)]))
             hnsw_timing = benchmark(lambda: approximate.search(queries[:1], args.k), warmups=5, repeats=30)
             tradeoffs.append({"ef_search": actual_ef, "recall_at_k": recall,
-                              "single_query_latency": hnsw_timing})
+                              "single_query_latency": hnsw_timing,
+                              "mean_speedup_vs_exact": exact_timing["mean_ms"] / hnsw_timing["mean_ms"]
+                              if hnsw_timing["mean_ms"] else None})
         peak_after = _peak_rss_bytes()
         records.append({"catalog_size": size, "dimension": args.dimension,
                         "catalog_kind": "synthetic_random_vectors", "k": args.k,

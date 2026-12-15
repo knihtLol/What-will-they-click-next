@@ -1,0 +1,22 @@
+{
+  "example_count": 907943,
+  "runtime": "CPython 3.11.17",
+  "estimate_only": true,
+  "old_structure_lower_bound_bytes": 116216760,
+  "old_structure_lower_bound_mib": 110.83293914794922,
+  "old_bytes_per_example_lower_bound": 128,
+  "compact_locator_payload_bytes": 7263544,
+  "compact_shuffle_payload_bytes": 3631772,
+  "compact_sequence_reference_bytes_ideal": 7263600,
+  "compact_index_storage_estimate_bytes": 18159156,
+  "compact_index_storage_estimate_mib": 17.317920684814453,
+  "estimated_reduction_percent": 84.37475283255186,
+  "excluded": [
+    "longer prefix contents",
+    "source sessions",
+    "active mini-batch",
+    "model/optimizer tensors",
+    "Python allocator overhead",
+    "full process peak RSS"
+  ]
+}

@@ -19,11 +19,13 @@ from src.data.sessionization import sessionize_events
 from src.data.splitting import chronological_split, chronological_user_history_split
 from src.evaluation.evaluator import evaluate
 from src.evaluation.experiments import evaluate_by_session_length, compare_shuffled_recommendations, nearest_neighbors_for_items
+from src.evaluation.attention import extract_transformer_attention
 from src.recommenders.base import apply_session_input
 from src.training.trainer import train
 from src.utils.config import build_recommender, load_config
 from scripts.dataset_statistics import summarize
 from scripts.run_assignment_experiments import validate_dataset_interactions
+from scripts.validate_retailrocket_events import validate_events
 
 
 class SyntheticIntegrationTests(unittest.TestCase):
@@ -101,6 +103,10 @@ class SyntheticIntegrationTests(unittest.TestCase):
         self.assertEqual(result["dataset"], "synthetic_click_fixture")
         self.assertEqual(result["interaction_type"], "synthetic_click")
         self.assertIn("memory_peak_rss_mb", result)
+        self.assertEqual(result["training_status"], "completed")
+        self.assertTrue(result["training_complete"])
+        self.assertFalse(result["gpu_used"])
+        self.assertIn("peak_process_rss_mb", result)
 
     def test_movielens_keeps_ratings_distinct_and_time_splits(self):
         path = self.temp_path / "ratings.dat"
@@ -144,6 +150,14 @@ class SyntheticIntegrationTests(unittest.TestCase):
         tree.write_text("categoryid,parentid\n1,\n2,1\n3,2\n4,1\n", encoding="utf-8")
         categories = load_retailrocket_categories([properties], tree, cutoff_timestamp=15)
         self.assertEqual(categories, {1: 1, 2: 1})
+
+    def test_streaming_retailrocket_raw_validator(self):
+        result = validate_events(self.csv_path)
+        self.assertEqual(result["row_count"], 80)
+        self.assertEqual(result["event_type_counts"], {"view": 80})
+        self.assertEqual(result["unique_visitor_count_valid_rows"], 20)
+        self.assertEqual(result["unique_item_count_valid_rows"], 32)
+        self.assertEqual(result["invalid_id_or_timestamp_rows"], 0)
 
     def test_experiment_runner_rejects_rating_click_dataset_mismatch(self):
         ratings = [{"session_id": "u1", "interaction_type": "rating"}]
@@ -203,8 +217,23 @@ class SyntheticIntegrationTests(unittest.TestCase):
                 model = build_recommender(config)
                 model, _ = train(model, train_sequences, config)
                 result = evaluate(model, test_queries, 10)
+                self.assertGreater(model.training_examples_per_epoch, 0)
+                self.assertEqual(model.training_examples_seen, model.training_examples_total)
+                self.assertGreater(model.training_batches, 0)
                 self.assertEqual(result["queries"], len(test_queries))
                 self.assertTrue(all(len(model.recommend(prefix, 10)) <= 10 for _, prefix, _ in test_queries))
+                if name == "transformer":
+                    import torch
+                    inner = model.inner
+                    prefix = test_queries[0][1]
+                    encoded = [model.encoder.item_to_index[item] for item in prefix
+                               if item in model.encoder.item_to_index]
+                    if encoded:
+                        values = torch.tensor([encoded], dtype=torch.long, device=inner.device)
+                        lengths = torch.tensor([len(encoded)], dtype=torch.long, device=inner.device)
+                        attention = extract_transformer_attention(inner.model, values, lengths)
+                        self.assertEqual(len(attention), config["recommender"]["params"]["num_layers"])
+                        self.assertEqual(attention[0].shape[-2:], (len(encoded), len(encoded)))
 
     def test_neural_scoring_and_vector_strategies_if_dependencies_available(self):
         try:
