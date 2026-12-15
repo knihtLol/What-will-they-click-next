@@ -38,3 +38,6 @@ results/logs/active_config.yaml
 results/logs/active_metrics.json
 
 # Keep final experiment tables, plots and reproducibility logs trackable.
+
+submission/
+
