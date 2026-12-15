@@ -1,0 +1,19 @@
+{
+  "dataset": "retailrocket",
+  "data_provenance": "local_dataset",
+  "interaction_types": [
+    "click"
+  ],
+  "sequence_count": 1756275,
+  "unique_visitor_count": 1404179,
+  "unique_user_count": null,
+  "interaction_count": 2664218,
+  "unique_item_count": 234838,
+  "sequence_length_mean": 1.5169708616247455,
+  "sequence_length_median": 1,
+  "sequence_length_min": 1,
+  "sequence_length_max": 417,
+  "missing_timestamps": 0,
+  "timestamp_min": 1430622011289,
+  "timestamp_max": 1442545187788
+}

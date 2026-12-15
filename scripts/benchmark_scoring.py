@@ -35,7 +35,8 @@ def main():
         queries = rng.standard_normal((args.queries, args.dimension), dtype=np.float32)
         peak_before = _peak_rss_bytes()
         exact = BruteForceScorer().fit(vectors)
-        hnsw = HNSWScorer(seed=args.seed, ef_search=max(max(args.ef_search), args.k))
+        hnsw = HNSWScorer(m=32, ef_construction=400, seed=args.seed,
+                  ef_search=max(max(args.ef_search), args.k))
         build_started = perf_counter()
         approximate = hnsw.fit(vectors)
         build_seconds = perf_counter() - build_started

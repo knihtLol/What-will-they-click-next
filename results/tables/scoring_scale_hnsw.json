@@ -1,0 +1,239 @@
+[
+  {
+    "catalog_size": 10000,
+    "dimension": 64,
+    "catalog_kind": "synthetic_random_vectors",
+    "k": 10,
+    "item_vectors_bytes": 2560000,
+    "process_peak_rss_mb": 62.98046875,
+    "peak_rss_delta_mb": 25.4765625,
+    "exact_single_query_latency": {
+      "mean_ms": 0.20811959790686765,
+      "std_ms": 0.3838669037266079,
+      "p50_ms": 0.1274660462513566,
+      "p95_ms": 0.34203199902549386,
+      "samples": 30
+    },
+    "hnsw_tradeoffs": [
+      {
+        "ef_search": 16,
+        "recall_at_k": 0.49200000000000005,
+        "single_query_latency": {
+          "mean_ms": 0.03285963127079109,
+          "std_ms": 0.00438774913541285,
+          "p50_ms": 0.03006099723279476,
+          "p95_ms": 0.04238198744133115,
+          "samples": 30
+        },
+        "mean_speedup_vs_exact": 6.333595048337169
+      },
+      {
+        "ef_search": 32,
+        "recall_at_k": 0.6570000000000001,
+        "single_query_latency": {
+          "mean_ms": 0.043185132866104446,
+          "std_ms": 0.0036235605838715696,
+          "p50_ms": 0.04230899503454566,
+          "p95_ms": 0.04789000377058983,
+          "samples": 30
+        },
+        "mean_speedup_vs_exact": 4.819241810651428
+      },
+      {
+        "ef_search": 64,
+        "recall_at_k": 0.8430000000000001,
+        "single_query_latency": {
+          "mean_ms": 0.10534770359906058,
+          "std_ms": 0.19042706786547461,
+          "p50_ms": 0.06695499178022146,
+          "p95_ms": 0.1037640031427145,
+          "samples": 30
+        },
+        "mean_speedup_vs_exact": 1.975549450028292
+      },
+      {
+        "ef_search": 128,
+        "recall_at_k": 0.9510000000000001,
+        "single_query_latency": {
+          "mean_ms": 0.21546146793601414,
+          "std_ms": 0.33969302461446355,
+          "p50_ms": 0.12230401625856757,
+          "p95_ms": 0.9408799814991653,
+          "samples": 30
+        },
+        "mean_speedup_vs_exact": 0.9659249048125541
+      },
+      {
+        "ef_search": 256,
+        "recall_at_k": 0.991,
+        "single_query_latency": {
+          "mean_ms": 0.3248626017011702,
+          "std_ms": 0.023405299143219774,
+          "p50_ms": 0.316185993142426,
+          "p95_ms": 0.3743399865925312,
+          "samples": 30
+        },
+        "mean_speedup_vs_exact": 0.6406388325927083
+      }
+    ],
+    "hnsw_build_seconds": 0.39720006904099137
+  },
+  {
+    "catalog_size": 100000,
+    "dimension": 64,
+    "catalog_kind": "synthetic_random_vectors",
+    "k": 10,
+    "item_vectors_bytes": 25600000,
+    "process_peak_rss_mb": 270.9609375,
+    "peak_rss_delta_mb": 200.93359375,
+    "exact_single_query_latency": {
+      "mean_ms": 1.542458370871221,
+      "std_ms": 0.2925530583031143,
+      "p50_ms": 1.399401982780546,
+      "p95_ms": 2.3378400364890695,
+      "samples": 30
+    },
+    "hnsw_tradeoffs": [
+      {
+        "ef_search": 16,
+        "recall_at_k": 0.24000000000000005,
+        "single_query_latency": {
+          "mean_ms": 0.031146496379127104,
+          "std_ms": 0.0018133612842961616,
+          "p50_ms": 0.03066397039219737,
+          "p95_ms": 0.03374897642061114,
+          "samples": 30
+        },
+        "mean_speedup_vs_exact": 49.52269276440682
+      },
+      {
+        "ef_search": 32,
+        "recall_at_k": 0.38299999999999995,
+        "single_query_latency": {
+          "mean_ms": 0.04624789774728318,
+          "std_ms": 0.002487782982219555,
+          "p50_ms": 0.04531897138804197,
+          "p95_ms": 0.05089998012408614,
+          "samples": 30
+        },
+        "mean_speedup_vs_exact": 33.35196724616163
+      },
+      {
+        "ef_search": 64,
+        "recall_at_k": 0.551,
+        "single_query_latency": {
+          "mean_ms": 0.10285753135879834,
+          "std_ms": 0.004235645079707936,
+          "p50_ms": 0.10052899597212672,
+          "p95_ms": 0.11295301374047995,
+          "samples": 30
+        },
+        "mean_speedup_vs_exact": 14.996066408503012
+      },
+      {
+        "ef_search": 128,
+        "recall_at_k": 0.7300000000000001,
+        "single_query_latency": {
+          "mean_ms": 0.19638812712704143,
+          "std_ms": 0.012989747342892332,
+          "p50_ms": 0.1936289481818676,
+          "p95_ms": 0.22306095343083143,
+          "samples": 30
+        },
+        "mean_speedup_vs_exact": 7.85413249484996
+      },
+      {
+        "ef_search": 256,
+        "recall_at_k": 0.887,
+        "single_query_latency": {
+          "mean_ms": 0.3307322331238538,
+          "std_ms": 0.02586837725512939,
+          "p50_ms": 0.32040500082075596,
+          "p95_ms": 0.39786199340596795,
+          "samples": 30
+        },
+        "mean_speedup_vs_exact": 4.66376789556401
+      }
+    ],
+    "hnsw_build_seconds": 6.932730967993848
+  },
+  {
+    "catalog_size": 1000000,
+    "dimension": 64,
+    "catalog_kind": "synthetic_random_vectors",
+    "k": 10,
+    "item_vectors_bytes": 256000000,
+    "process_peak_rss_mb": 2340.765625,
+    "peak_rss_delta_mb": 2002.5234375,
+    "exact_single_query_latency": {
+      "mean_ms": 19.239371840376407,
+      "std_ms": 6.045220111494355,
+      "p50_ms": 17.056682030670345,
+      "p95_ms": 37.98525902675465,
+      "samples": 30
+    },
+    "hnsw_tradeoffs": [
+      {
+        "ef_search": 16,
+        "recall_at_k": 0.124,
+        "single_query_latency": {
+          "mean_ms": 0.027221978719656665,
+          "std_ms": 0.001394797691536322,
+          "p50_ms": 0.02685701474547386,
+          "p95_ms": 0.028495036531239748,
+          "samples": 30
+        },
+        "mean_speedup_vs_exact": 706.7587569041734
+      },
+      {
+        "ef_search": 32,
+        "recall_at_k": 0.22100000000000006,
+        "single_query_latency": {
+          "mean_ms": 0.069917127257213,
+          "std_ms": 0.004382100544523746,
+          "p50_ms": 0.0684609985910356,
+          "p95_ms": 0.07830996764823794,
+          "samples": 30
+        },
+        "mean_speedup_vs_exact": 275.17394657246274
+      },
+      {
+        "ef_search": 64,
+        "recall_at_k": 0.338,
+        "single_query_latency": {
+          "mean_ms": 0.1160845373912404,
+          "std_ms": 0.010898766433153384,
+          "p50_ms": 0.11246197391301394,
+          "p95_ms": 0.13096100883558393,
+          "samples": 30
+        },
+        "mean_speedup_vs_exact": 165.73587036431766
+      },
+      {
+        "ef_search": 128,
+        "recall_at_k": 0.472,
+        "single_query_latency": {
+          "mean_ms": 0.21549612671757737,
+          "std_ms": 0.05178495453476107,
+          "p50_ms": 0.18904998432844877,
+          "p95_ms": 0.31711801420897245,
+          "samples": 30
+        },
+        "mean_speedup_vs_exact": 89.27943222659839
+      },
+      {
+        "ef_search": 256,
+        "recall_at_k": 0.642,
+        "single_query_latency": {
+          "mean_ms": 0.44583243240291875,
+          "std_ms": 0.13370648506904487,
+          "p50_ms": 0.40596298640593886,
+          "p95_ms": 0.8061830303631723,
+          "samples": 30
+        },
+        "mean_speedup_vs_exact": 43.15381843505931
+      }
+    ],
+    "hnsw_build_seconds": 134.73142943397397
+  }
+]

@@ -1,0 +1,81 @@
+[
+  {
+    "catalog_size": 1000000,
+    "dimension": 64,
+    "catalog_kind": "synthetic_random_vectors",
+    "k": 10,
+    "item_vectors_bytes": 256000000,
+    "process_peak_rss_mb": 2439.34765625,
+    "peak_rss_delta_mb": 2159.49609375,
+    "exact_single_query_latency": {
+      "mean_ms": 23.19584553479217,
+      "std_ms": 2.0104151555694854,
+      "p50_ms": 22.389789985027164,
+      "p95_ms": 27.090594987384975,
+      "samples": 30
+    },
+    "hnsw_tradeoffs": [
+      {
+        "ef_search": 256,
+        "recall_at_k": 0.8690000000000002,
+        "single_query_latency": {
+          "mean_ms": 1.0700151983958979,
+          "std_ms": 0.25982013563031076,
+          "p50_ms": 1.065852993633598,
+          "p95_ms": 1.5310639864765108,
+          "samples": 30
+        },
+        "mean_speedup_vs_exact": 21.67805239548558
+      },
+      {
+        "ef_search": 512,
+        "recall_at_k": 0.9530000000000003,
+        "single_query_latency": {
+          "mean_ms": 2.8994545650978885,
+          "std_ms": 0.48307223582219466,
+          "p50_ms": 2.860362990759313,
+          "p95_ms": 3.4136840258724988,
+          "samples": 30
+        },
+        "mean_speedup_vs_exact": 8.00007208735449
+      },
+      {
+        "ef_search": 1024,
+        "recall_at_k": 0.99,
+        "single_query_latency": {
+          "mean_ms": 4.563574130103613,
+          "std_ms": 0.49524476471205237,
+          "p50_ms": 4.376206954475492,
+          "p95_ms": 5.699609988369048,
+          "samples": 30
+        },
+        "mean_speedup_vs_exact": 5.082824311274094
+      },
+      {
+        "ef_search": 2048,
+        "recall_at_k": 0.9990000000000001,
+        "single_query_latency": {
+          "mean_ms": 8.328124667362621,
+          "std_ms": 0.27361769868247454,
+          "p50_ms": 8.260555972810835,
+          "p95_ms": 8.57728801202029,
+          "samples": 30
+        },
+        "mean_speedup_vs_exact": 2.785242351822035
+      },
+      {
+        "ef_search": 4096,
+        "recall_at_k": 1.0,
+        "single_query_latency": {
+          "mean_ms": 15.399683930445462,
+          "std_ms": 0.43437629757905943,
+          "p50_ms": 15.335207979660481,
+          "p95_ms": 16.583147982601076,
+          "samples": 30
+        },
+        "mean_speedup_vs_exact": 1.5062546503914636
+      }
+    ],
+    "hnsw_build_seconds": 491.94084725598805
+  }
+]
