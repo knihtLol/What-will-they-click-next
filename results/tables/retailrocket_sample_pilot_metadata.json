@@ -1,0 +1,29 @@
+{
+  "dataset": "RetailRocket",
+  "evidence_scope": "measured sample pilot; not full-dataset evaluation",
+  "sample_sessions": 20000,
+  "sample_interactions": 30561,
+  "distinct_observed_items": 19649,
+  "training_catalog_items": 14381,
+  "split": "70/10/20 strict-time",
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "eligible_test_queries_per_seed": 200,
+  "neural_training": {
+    "epochs": 1,
+    "device": "CPU",
+    "embedding_dim": 32,
+    "batch_size": 128
+  },
+  "limitations": [
+    "The same fixed first 200 eligible held-out queries were used per seed.",
+    "One CPU epoch is a pilot budget, not a converged neural training run.",
+    "The zero neural HR@10 values are limited to this query slice and setup.",
+    "MovieLens 1M was not evaluated in the committed pilot.",
+    "HNSW was not benchmarked; the 1M-vector exact benchmark is synthetic.",
+    "A true RetailRocket category-coloured embedding map is not included because category labels and trained item vectors were not verified together."
+  ]
+}

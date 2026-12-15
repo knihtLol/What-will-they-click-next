@@ -1,0 +1,7 @@
+model,HR@10_mean,NDCG@10_mean,training_time_seconds_mean,latency_ms_mean,evidence_scope
+Most Popular,0.01,0.00565465,0.2726,0.408,measured RetailRocket sample pilot
+Item-kNN,0.03,0.01925558,0.1537,1.0222,measured RetailRocket sample pilot
+Session-kNN,0.025,0.01538662,0.02848,1.6979,measured RetailRocket sample pilot
+GRU,0.0,0.0,5.3756,2.5226,measured RetailRocket sample pilot
+LSTM,0.0,0.0,3.582,10.4631,measured RetailRocket sample pilot
+Transformer,0.0,0.0,6.1579,9.2683,measured RetailRocket sample pilot
